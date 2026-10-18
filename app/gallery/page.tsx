@@ -1,5 +1,6 @@
 import GalleryGrid from '@/components/gallery/GalleryGrid'
 import { galleryAlbums, galleryPhotos } from '@/data/galleryData'
+import { resolveGalleryPhotos } from '../../lib/gallery/photos'
 import { genPageMetadata } from 'app/seo'
 
 export const metadata = genPageMetadata({
@@ -16,7 +17,7 @@ export default function GalleryPage() {
         </h1>
       </div>
       <div className="py-10">
-        <GalleryGrid albums={galleryAlbums} photos={galleryPhotos} />
+        <GalleryGrid albums={galleryAlbums} photos={resolveGalleryPhotos(galleryPhotos)} />
       </div>
     </div>
   )

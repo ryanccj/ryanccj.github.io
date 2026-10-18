@@ -55,3 +55,7 @@ yarn-error.log*
 .github/skills/
 openspec/
 data/source/
+
+# Rebuilt before dev/build; deployed via out/, never committed
+/public/static/gallery/generated/
+/lib/gallery/generated/

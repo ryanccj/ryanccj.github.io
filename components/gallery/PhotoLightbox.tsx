@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import Image from 'next/image'
-import { GalleryPhoto } from '@/data/galleryData'
+import LightboxImage from './LightboxImage'
+import { GalleryDisplayPhoto } from '@/data/galleryData'
 
 interface PhotoLightboxProps {
-  photos: GalleryPhoto[]
+  photos: GalleryDisplayPhoto[]
   currentIndex: number
   isOpen: boolean
+  previewSrc?: string
   onClose: () => void
   onSelect: (index: number) => void
 }
@@ -33,6 +34,7 @@ export default function PhotoLightbox({
   photos,
   currentIndex,
   isOpen,
+  previewSrc,
   onClose,
   onSelect,
 }: PhotoLightboxProps) {
@@ -63,7 +65,7 @@ export default function PhotoLightbox({
     }
   }
 
-  const requestClose = useEffectEvent(() => {
+  const requestClose = () => {
     if (!isOpen || isClosing) {
       return
     }
@@ -74,9 +76,9 @@ export default function PhotoLightbox({
       setIsClosing(false)
       onClose()
     }, closeAnimationMs)
-  })
+  }
 
-  const moveTo = useEffectEvent((direction: -1 | 1) => {
+  const moveTo = (direction: -1 | 1) => {
     if (photoCount < 2) {
       return
     }
@@ -86,7 +88,7 @@ export default function PhotoLightbox({
     setSlideDirection(direction)
     onSelect(nextIndex)
     slideTimerRef.current = window.setTimeout(() => setSlideDirection(0), slideAnimationMs)
-  })
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -270,15 +272,9 @@ export default function PhotoLightbox({
             }}
           >
             <div key={photo.id} data-direction={slideDirection} className="gallery-lightbox-media">
-              <Image
-                src={photo.src}
-                alt={photo.description || photo.title}
-                width={photo.width}
-                height={photo.height}
-                priority
-                sizes="100vw"
-                className="mx-auto max-h-[68vh] w-auto rounded-[1.75rem] object-contain shadow-2xl shadow-black/30"
-              />
+              {isOpen ? (
+                <LightboxImage key={photo.src} photo={photo} previewSrc={previewSrc} />
+              ) : null}
             </div>
           </div>
 

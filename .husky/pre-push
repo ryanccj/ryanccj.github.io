@@ -1,0 +1,2 @@
+command -v git-lfs >/dev/null 2>&1 || { echo "Git LFS is required. Install git-lfs before pushing media." >&2; exit 1; }
+git lfs pre-push "$@"

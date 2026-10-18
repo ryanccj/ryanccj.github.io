@@ -17,6 +17,16 @@ export interface GalleryPhoto {
   placeholderColor?: string
 }
 
+export interface GalleryImageVariant {
+  src: string
+  width: number
+}
+
+export interface GalleryDisplayPhoto extends GalleryPhoto {
+  variants: GalleryImageVariant[]
+  preview: string
+}
+
 export const galleryAlbums: GalleryAlbum[] = [
   {
     slug: 'ridges-and-trails',
@@ -35,7 +45,8 @@ export const galleryPhotos: GalleryPhoto[] = [
     id: '20180702-mount-nanhu',
     src: '/static/gallery/2018/20180702-mount-nanhu.jpg',
     title: 'Mount Nanhu',
-    description: 'The junction towards Mt. Nanhu East Peak (2018). \nNikon D850, 60mm, F5.6, 1/400s',
+    description:
+      'The junction towards Mt. Nanhu East Peak (2018). \nNikon D850, 60mm, F5.6, 1/400s',
     album: 'ridges-and-trails',
     width: 2048,
     height: 1365,
@@ -45,7 +56,8 @@ export const galleryPhotos: GalleryPhoto[] = [
     id: '20171201-alishan-abandoned-railway',
     src: '/static/gallery/2017/20171201-alishan-abandoned-railway.jpg',
     title: 'Alishan Abandoned Railway',
-    description: 'Lush greenery along the abandoned Mianyue Line of the Alishan Railway (2017). \nNikon D810, 42mm, F5.6, 1/125s',
+    description:
+      'Lush greenery along the abandoned Mianyue Line of the Alishan Railway (2017). \nNikon D810, 42mm, F5.6, 1/125s',
     album: 'ridges-and-trails',
     width: 2048,
     height: 1367,

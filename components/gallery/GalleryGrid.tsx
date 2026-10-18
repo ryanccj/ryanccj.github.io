@@ -1,18 +1,22 @@
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
-import { GalleryAlbum, GalleryPhoto } from '@/data/galleryData'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { GalleryAlbum, GalleryDisplayPhoto } from '@/data/galleryData'
 import GalleryCard from './GalleryCard'
 import PhotoLightbox from './PhotoLightbox'
 
 interface GalleryGridProps {
   albums: GalleryAlbum[]
-  photos: GalleryPhoto[]
+  photos: GalleryDisplayPhoto[]
 }
 
 type FilterState = 'idle' | 'fading-out' | 'fading-in'
 
 export default function GalleryGrid({ albums, photos }: GalleryGridProps) {
+  const [previews, setPreviews] = useState<Record<string, string>>({})
+  const handlePreviewLoad = useCallback((id: string, src: string) => {
+    setPreviews((current) => (current[id] === src ? current : { ...current, [id]: src }))
+  }, [])
   const [activeAlbum, setActiveAlbum] = useState('all')
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null)
   const [filterState, setFilterState] = useState<FilterState>('idle')
@@ -103,10 +107,12 @@ export default function GalleryGrid({ albums, photos }: GalleryGridProps) {
         </div>
 
         <div className="gallery-masonry" aria-live="polite" aria-busy={filterState !== 'idle'}>
-          {filteredPhotos.map((photo) => (
+          {filteredPhotos.map((photo, index) => (
             <GalleryCard
               key={photo.id}
               photo={photo}
+              eager={index === 0}
+              onPreviewLoad={handlePreviewLoad}
               onClick={() => setSelectedPhotoId(photo.id)}
               transitionState={filterState}
             />
@@ -116,6 +122,7 @@ export default function GalleryGrid({ albums, photos }: GalleryGridProps) {
 
       <PhotoLightbox
         photos={filteredPhotos}
+        previewSrc={selectedPhotoId ? previews[selectedPhotoId] : undefined}
         currentIndex={selectedIndex >= 0 ? selectedIndex : 0}
         isOpen={selectedIndex >= 0}
         onClose={() => setSelectedPhotoId(null)}

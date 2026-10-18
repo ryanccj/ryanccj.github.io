@@ -80,7 +80,9 @@ input:-webkit-autofill:focus {
   }
 
   .gallery-card-image {
-    transition: transform 350ms ease;
+    transition:
+      transform 350ms ease,
+      opacity 200ms ease;
   }
 
   .gallery-card-overlay {
@@ -243,5 +245,36 @@ input:-webkit-autofill:focus {
   to {
     opacity: 1;
     transform: translateX(0) scale(1);
+  }
+}
+
+.gallery-full-image {
+  transition: opacity 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card-image,
+  .gallery-full-image {
+    transition: none;
+  }
+}
+
+/* Let the browser reveal decoded thumbnails even before hydration or without JS. */
+.gallery-image-ready {
+  animation: galleryImageReady 200ms ease;
+}
+
+@keyframes galleryImageReady {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-image-ready {
+    animation: none;
   }
 }

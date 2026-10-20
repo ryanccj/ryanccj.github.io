@@ -2,6 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+.sun-indicator {
+  --sun-opacity: 0.42;
+  position: absolute;
+  top: -10px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  color: #ba985a;
+  opacity: var(--sun-opacity);
+  pointer-events: none;
+  /* Keep the SVG on the same transform layer when the rise animation finishes. */
+  transform: translate3d(0, 0, 0);
+  animation: sunIndicatorRise 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .sun-indicator {
+  --sun-opacity: 0.5;
+  color: #d7ba78;
+}
+
+.sun-indicator--logo {
+  top: 15px;
+  left: 15px;
+  width: 34px;
+  height: 34px;
+}
+
+@keyframes sunIndicatorRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+
+  to {
+    opacity: var(--sun-opacity);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-indicator {
+    animation: none;
+  }
+}
+
 /* Keep intrinsic media and long technical content inside their layout column. */
 .prose {
   font-size: 1.125rem;

@@ -3,6 +3,7 @@
 import { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from './Link'
+import SunIndicator from './SunIndicator'
 
 interface Props {
   href: string
@@ -26,7 +27,10 @@ export default function NavigationLink({ href, children, className = '', onClick
       }`}
       onClick={onClick}
     >
-      {children}
+      <span className="relative isolate inline-block">
+        {active ? <SunIndicator /> : null}
+        <span className="relative">{children}</span>
+      </span>
     </Link>
   )
 }

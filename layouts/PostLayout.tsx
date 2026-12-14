@@ -39,7 +39,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
     <SectionContainer>
       <ScrollTopAndComment />
       <article>
-        <div className="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
+        <div className="xl:divide-y xl:divide-paper-border xl:dark:divide-onedark-border">
           <header className="pt-6 xl:pb-6">
             <div className="space-y-1 text-center">
               <dl className="space-y-10">
@@ -57,7 +57,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               </div>
             </div>
           </header>
-          <div className="grid-rows-[auto_1fr] divide-y divide-gray-200 pb-8 dark:divide-gray-700 xl:grid xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-x-8 xl:divide-y-0">
+          <div className="grid-rows-[auto_1fr] divide-y divide-paper-border pb-8 dark:divide-onedark-border xl:grid xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-x-8 xl:divide-y-0">
             <dl className="pb-10 pt-6 xl:border-b xl:border-gray-200 xl:pt-11 xl:dark:border-gray-700">
               <dt className="sr-only">Authors</dt>
               <dd>
@@ -95,7 +95,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                 </ul>
               </dd>
             </dl>
-            <div className="min-w-0 divide-y divide-gray-200 dark:divide-gray-700 xl:col-start-2 xl:row-span-2 xl:pb-0">
+            <div className="min-w-0 divide-y divide-paper-border dark:divide-onedark-border xl:col-start-2 xl:row-span-2 xl:pb-0">
               <div className="prose max-w-none pb-8 pt-10 dark:prose-invert">{children}</div>
               <div className="pb-6 pt-6 text-sm text-gray-700 dark:text-gray-300">
                 <Link href={discussUrl(path)} rel="nofollow">
@@ -114,7 +114,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               )}
             </div>
             <footer className="min-w-0 xl:col-start-1 xl:row-start-2">
-              <div className="divide-gray-200 text-sm font-medium leading-5 dark:divide-gray-700 xl:divide-y">
+              <div className="divide-paper-border text-sm font-medium leading-5 dark:divide-onedark-border xl:divide-y">
                 {tags && (
                   <div className="py-4 xl:py-8">
                     <h2 className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">

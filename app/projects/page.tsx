@@ -17,7 +17,7 @@ export default function Projects() {
           <h1 className="text-2xl font-extrabold leading-8 tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl sm:leading-9 lg:sr-only">
             Projects
           </h1>
-          <p className="mt-3 max-w-2xl font-serif text-xl italic leading-relaxed text-gray-600 dark:text-gray-300 sm:text-2xl lg:mt-0">
+          <p className="mt-3 max-w-2xl font-serif text-lg italic leading-relaxed text-logo/65 dark:text-logo-dark/60 sm:text-xl lg:mt-0">
             {PROJECTS_SUBTITLE}
           </p>
         </div>

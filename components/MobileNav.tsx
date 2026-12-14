@@ -45,7 +45,7 @@ const MobileNav = () => {
         id="mobile-navigation"
         aria-hidden={!navShow}
         inert={!navShow}
-        className={`fixed left-0 top-0 z-10 h-full w-full transform bg-white opacity-95 duration-300 ease-in-out dark:bg-gray-950 dark:opacity-[0.98] ${
+        className={`fixed left-0 top-0 z-10 h-full w-full transform bg-paper-bg opacity-95 duration-300 ease-in-out dark:bg-onedark-bg dark:opacity-[0.98] ${
           navShow ? 'translate-x-0' : 'pointer-events-none translate-x-full'
         }`}
       >

@@ -125,13 +125,13 @@ export default function ListLayoutWithTags({
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-3 max-w-2xl font-serif text-xl italic leading-relaxed text-gray-600 dark:text-gray-300 sm:text-2xl lg:mt-0">
+            <p className="mt-3 max-w-2xl font-serif text-lg italic leading-relaxed text-logo/65 dark:text-logo-dark/60 sm:text-xl lg:mt-0">
               {subtitle}
             </p>
           )}
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <div className="hidden max-h-screen w-[280px] flex-wrap self-start overflow-auto rounded bg-gray-50 pt-5 shadow-md dark:bg-gray-900/70 dark:shadow-gray-800/40 lg:flex">
+          <div className="hidden max-h-screen w-[280px] flex-wrap self-start overflow-auto rounded border border-paper-border/80 bg-paper-surface pt-5 shadow-sm dark:border-onedark-border/80 dark:bg-onedark-elevated dark:shadow-black/25 lg:flex">
             <div className="px-6 py-4">
               {isListPage ? (
                 <h3 className="font-bold uppercase text-primary-500">{listLabel}</h3>
@@ -178,7 +178,7 @@ export default function ListLayoutWithTags({
                     <article className="flex flex-col space-y-2 xl:space-y-0">
                       <dl>
                         <dt className="sr-only">Published on</dt>
-                        <dd className="text-base font-medium leading-6 text-gray-500 dark:text-gray-400">
+                        <dd className="text-base font-medium leading-6 text-paper-muted dark:text-onedark-muted">
                           <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
                         </dd>
                       </dl>
@@ -195,7 +195,7 @@ export default function ListLayoutWithTags({
                             ))}
                           </div>
                         </div>
-                        <div className="prose max-w-none text-gray-500 dark:text-gray-400">
+                        <div className="prose max-w-none text-paper-body dark:text-onedark-body">
                           {summary}
                         </div>
                       </div>

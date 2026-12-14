@@ -3,7 +3,7 @@ import Link from './Link'
 
 const Card = ({ title, description, imgSrc, href }) => (
   <div className="min-w-0">
-    <div className="h-full overflow-hidden rounded-md border-2 border-gray-200 border-opacity-60 dark:border-gray-700">
+    <div className="h-full overflow-hidden rounded-md border border-paper-border bg-paper-surface dark:border-2 dark:border-onedark-border dark:bg-onedark-elevated">
       {imgSrc &&
         (href ? (
           <Link href={href} aria-label={`Link to ${title}`} className="block">
@@ -34,7 +34,9 @@ const Card = ({ title, description, imgSrc, href }) => (
             title
           )}
         </h2>
-        <p className="prose mb-3 max-w-none text-gray-500 dark:text-gray-400">{description}</p>
+        <p className="prose mb-3 max-w-none text-paper-body dark:text-onedark-body">
+          {description}
+        </p>
         {href && (
           <Link
             href={href}

@@ -425,3 +425,40 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 {
   color: #dcdfe4;
 }
+
+/* Pliny NewsletterForm theme aligned with warm paper (light) and One Dark (dark). */
+#email-input {
+  background-color: #f2efe8;
+  border-color: #e2ddd3;
+  color: #1f1e1b;
+}
+
+#email-input::placeholder {
+  color: #747066;
+}
+
+.dark #email-input {
+  background-color: #21252b;
+  border-color: #3e4451;
+  color: #dcdfe4;
+}
+
+.dark #email-input::placeholder {
+  color: #8b92a0;
+}
+
+.dark form:has(#email-input) button[type='submit'] {
+  --tw-ring-offset-color: #282c34;
+}
+
+div.bg-gray-100:has(#email-input) {
+  background-color: #f2efe8;
+  border: 1px solid #e2ddd3;
+  border-radius: 0.75rem;
+}
+
+.dark div.bg-gray-100:has(#email-input) {
+  background-color: #2f343f;
+  border: 1px solid #3e4451;
+  border-radius: 0.75rem;
+}

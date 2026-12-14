@@ -32,7 +32,7 @@ interface LayoutProps {
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
   const { filePath, path, slug, date, title, tags } = content
   const basePath = path.split('/')[0]
-  const backLabel = basePath === 'papers' ? 'papers' : 'blog'
+  const backLabel = basePath === 'papers' ? 'notes' : 'blog'
   const tagPathPrefix = basePath === 'papers' ? '/papers/tags' : '/blog/tags'
 
   return (

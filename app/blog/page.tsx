@@ -5,7 +5,12 @@ import { genPageMetadata } from 'app/seo'
 import blogTagData from 'app/blog-tag-data.json'
 import { POSTS_PER_PAGE } from '@/layouts/listPagination'
 
-export const metadata = genPageMetadata({ title: 'Blog' })
+const BLOG_SUBTITLE = 'Longer thoughts, lessons, and stories written out in full.'
+
+export const metadata = genPageMetadata({
+  title: 'Blog',
+  description: BLOG_SUBTITLE,
+})
 
 export default function BlogPage() {
   const posts = allCoreContent(sortPosts(allBlogs))
@@ -25,6 +30,7 @@ export default function BlogPage() {
       initialDisplayPosts={initialDisplayPosts}
       pagination={pagination}
       title="All Posts"
+      subtitle={BLOG_SUBTITLE}
       tagCounts={blogTagData as Record<string, number>}
       tagBasePath="/blog/tags"
     />

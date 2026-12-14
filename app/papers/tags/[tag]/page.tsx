@@ -16,7 +16,7 @@ export async function generateMetadata({
   const tag = decodeURI(tagParam)
   return genPageMetadata({
     title: tag,
-    description: `${siteMetadata.title} ${tag} tagged papers`,
+    description: `${siteMetadata.title} ${tag} tagged notes`,
     alternates: {
       canonical: './',
       types: {
@@ -47,7 +47,7 @@ export default async function PaperTagPage({ params }: { params: Promise<{ tag: 
       posts={filteredPosts}
       title={title}
       listPath="/papers"
-      listLabel="All Papers"
+      listLabel="All Notes"
       tagCounts={paperTagData as Record<string, number>}
       tagBasePath="/papers/tags"
     />

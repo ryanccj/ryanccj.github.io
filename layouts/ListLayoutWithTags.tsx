@@ -37,6 +37,7 @@ interface PaginationProps {
 interface ListLayoutProps {
   posts: CoreContent<Blog | Paper>[]
   title: string
+  subtitle?: string
   initialDisplayPosts?: CoreContent<Blog | Paper>[]
   pagination?: PaginationProps
   listPath?: string
@@ -88,6 +89,7 @@ function Pagination({ totalPages, currentPage, previousPage, nextPage }: Paginat
 export default function ListLayoutWithTags({
   posts,
   title,
+  subtitle,
   initialDisplayPosts = [],
   pagination,
   listPath = '/blog',
@@ -122,6 +124,11 @@ export default function ListLayoutWithTags({
           <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14 lg:hidden">
             {title}
           </h1>
+          {subtitle && (
+            <p className="mt-3 max-w-2xl font-serif text-xl italic leading-relaxed text-gray-600 dark:text-gray-300 sm:text-2xl lg:mt-0">
+              {subtitle}
+            </p>
+          )}
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           <div className="hidden max-h-screen w-[280px] flex-wrap self-start overflow-auto rounded bg-gray-50 pt-5 shadow-md dark:bg-gray-900/70 dark:shadow-gray-800/40 lg:flex">

@@ -5,7 +5,12 @@ import { genPageMetadata } from 'app/seo'
 import paperTagData from 'app/paper-tag-data.json'
 import { POSTS_PER_PAGE } from '@/layouts/listPagination'
 
-export const metadata = genPageMetadata({ title: 'Papers' })
+const NOTES_SUBTITLE = 'Marginalia, borrowed sparks, and ideas gathered along the way.'
+
+export const metadata = genPageMetadata({
+  title: 'Notes',
+  description: NOTES_SUBTITLE,
+})
 
 export default function PapersPage() {
   const posts = allCoreContent(sortPosts(allPapers))
@@ -24,9 +29,10 @@ export default function PapersPage() {
       posts={posts}
       initialDisplayPosts={initialDisplayPosts}
       pagination={pagination}
-      title="Papers"
+      title="Notes"
+      subtitle={NOTES_SUBTITLE}
       listPath="/papers"
-      listLabel="All Papers"
+      listLabel="All Notes"
       tagCounts={paperTagData as Record<string, number>}
       tagBasePath="/papers/tags"
     />

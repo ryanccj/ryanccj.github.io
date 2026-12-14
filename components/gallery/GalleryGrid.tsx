@@ -99,9 +99,9 @@ export default function GalleryGrid({ albums, photos }: GalleryGridProps) {
         </div>
 
         <div className="max-w-2xl">
-          <p className="text-sm leading-7 text-gray-500 dark:text-gray-400">
+          <p className="font-serif text-xl italic leading-relaxed text-gray-600 dark:text-gray-300 sm:text-2xl">
             {activeAlbum === 'all'
-              ? 'A small set of outdoor frames arranged by mood rather than chronology.'
+              ? 'A small set of outdoor frames arranged by mood, not chronology.'
               : activeAlbumMeta?.description}
           </p>
         </div>

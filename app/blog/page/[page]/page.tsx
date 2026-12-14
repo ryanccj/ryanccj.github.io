@@ -30,6 +30,7 @@ export default async function Page({ params }: { params: Promise<{ page: string 
       initialDisplayPosts={initialDisplayPosts}
       pagination={pagination}
       title="All Posts"
+      subtitle="Longer thoughts, lessons, and stories written out in full."
       tagCounts={blogTagData as Record<string, number>}
       tagBasePath="/blog/tags"
     />

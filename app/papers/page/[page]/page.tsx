@@ -33,9 +33,10 @@ export default async function PapersPaginationPage({
       posts={posts}
       initialDisplayPosts={initialDisplayPosts}
       pagination={pagination}
-      title="Papers"
+      title="Notes"
+      subtitle="Marginalia, borrowed sparks, and ideas gathered along the way."
       listPath="/papers"
-      listLabel="All Papers"
+      listLabel="All Notes"
       tagCounts={paperTagData as Record<string, number>}
       tagBasePath="/papers/tags"
     />

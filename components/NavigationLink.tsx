@@ -23,7 +23,7 @@ export default function NavigationLink({ href, children, className = '', onClick
       className={`${className} ${
         active
           ? 'font-semibold text-gray-900 dark:text-gray-100'
-          : 'font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
+          : 'font-medium text-paper-muted hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
       }`}
       onClick={onClick}
     >

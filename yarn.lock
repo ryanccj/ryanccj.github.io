@@ -2008,6 +2008,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dimforge/rapier3d-compat@npm:~0.21.0":
+  version: 0.21.0
+  resolution: "@dimforge/rapier3d-compat@npm:0.21.0"
+  checksum: ab2dbcc62b10cd7b4b6df6f38b841e712dde5ca2fcf5e7a8706a41740c6b2be234538a64dea5e513e77de65093918f8331b9e81e8c6d1084c25ee86644aac907
+  languageName: node
+  linkType: hard
+
 "@discoveryjs/json-ext@npm:0.5.7":
   version: 0.5.7
   resolution: "@discoveryjs/json-ext@npm:0.5.7"
@@ -3971,6 +3978,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tweenjs/tween.js@npm:~23.1.3":
+  version: 23.1.3
+  resolution: "@tweenjs/tween.js@npm:23.1.3"
+  checksum: 2f8a908b275bb6729bde4b863c277bf7411d2e0302ceb0455369479077b89eaf8380cd9206b91ff574416418a95c6f06db4e1ddea732a286d0db0ba8e7c093d3
+  languageName: node
+  linkType: hard
+
 "@types/acorn@npm:^4.0.0":
   version: 4.0.6
   resolution: "@types/acorn@npm:4.0.6"
@@ -4106,6 +4120,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/stats.js@npm:*":
+  version: 0.17.4
+  resolution: "@types/stats.js@npm:0.17.4"
+  checksum: 6f1a20e09da0c0b371b3c095b2787a91a9397944679aa506a0886160faf0ad185b911a34b4ec325f146810c5be969f085e81264e2dbe39fd57eb8ff98347b5f4
+  languageName: node
+  linkType: hard
+
+"@types/three@npm:^0.188.0":
+  version: 0.188.0
+  resolution: "@types/three@npm:0.188.0"
+  dependencies:
+    "@dimforge/rapier3d-compat": ~0.21.0
+    "@tweenjs/tween.js": ~23.1.3
+    "@types/stats.js": "*"
+    "@types/webxr": ">=0.5.17"
+    fflate: ~0.8.3
+    meshoptimizer: ~1.1.1
+  checksum: 42936c229bfc2afa2c9367b50a1bbadf85d9091327ce7d85e9b187c8c28be84ff0530b9a2e73f485721290aa2ccead58372aa61aa1a6b731b9921f95f2391333
+  languageName: node
+  linkType: hard
+
 "@types/trusted-types@npm:^2.0.2":
   version: 2.0.7
   resolution: "@types/trusted-types@npm:2.0.7"
@@ -4124,6 +4159,13 @@ __metadata:
   version: 2.0.10
   resolution: "@types/unist@npm:2.0.10"
   checksum: e2924e18dedf45f68a5c6ccd6015cd62f1643b1b43baac1854efa21ae9e70505db94290434a23da1137d9e31eb58e54ca175982005698ac37300a1c889f6c4aa
+  languageName: node
+  linkType: hard
+
+"@types/webxr@npm:>=0.5.17":
+  version: 0.5.24
+  resolution: "@types/webxr@npm:0.5.24"
+  checksum: 3c87ea6a06cabb3023dc353363733763237c9d8f45d0402b07074823575805830133c0de00d34b4f73e9a6ba9a2ed2de204f62b33f6d820e14970a61a3333c36
   languageName: node
   linkType: hard
 
@@ -6893,6 +6935,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fflate@npm:~0.8.3":
+  version: 0.8.4
+  resolution: "fflate@npm:0.8.4"
+  checksum: 9097ef7c15d3cc290827f94846c047f5e1a925dc797d6117c43aafca9d147fb8738ffe8373ac4b1896f4ea78fdeb7a5495800178ba43d04ea544301c8a92e177
+  languageName: node
+  linkType: hard
+
 "file-entry-cache@npm:^8.0.0":
   version: 8.0.0
   resolution: "file-entry-cache@npm:8.0.0"
@@ -9345,6 +9394,13 @@ __metadata:
   version: 1.4.1
   resolution: "merge2@npm:1.4.1"
   checksum: 7268db63ed5169466540b6fb947aec313200bcf6d40c5ab722c22e242f651994619bcd85601602972d3c85bd2cc45a358a4c61937e9f11a061919a1da569b0c2
+  languageName: node
+  linkType: hard
+
+"meshoptimizer@npm:~1.1.1":
+  version: 1.1.1
+  resolution: "meshoptimizer@npm:1.1.1"
+  checksum: 9e309422b27bd4fd94fa52fb5915a41c626df314c06ce18f4a51c22d5b9ae75cc9f6ce91577fd727a49446a42bbc305dcd79186bf0e506e07911f081b9cdbbe7
   languageName: node
   linkType: hard
 
@@ -12711,6 +12767,7 @@ __metadata:
     "@tailwindcss/typography": ^0.5.12
     "@types/mdx": ^2.0.12
     "@types/react": 19.2.14
+    "@types/three": ^0.188.0
     "@typescript-eslint/eslint-plugin": 8.58.0
     "@typescript-eslint/parser": 8.58.0
     autoprefixer: ^10.4.13
@@ -12747,6 +12804,7 @@ __metadata:
     remark-math: ^6.0.0
     sharp: 0.34.5
     tailwindcss: ^3.4.3
+    three: ^0.188.0
     typescript: ^5.1.3
     unist-util-visit: ^5.0.0
   languageName: unknown
@@ -12830,6 +12888,13 @@ __metadata:
   peerDependencies:
     tslib: ^2
   checksum: 44a2cf1cb8f6646b28f78a1d247fdc78558ea60004bc7ffe60b89452f433904298f972f785923e27bb7e8c3089faa986f182c29d6fdac9b35263d6e9924c5d9c
+  languageName: node
+  linkType: hard
+
+"three@npm:^0.188.0":
+  version: 0.188.0
+  resolution: "three@npm:0.188.0"
+  checksum: 196921da39529b6d39f87bf256d8ab66b77fd1821bda8b6496d18492ffb1e8d712eeb2e7fda2798345b1bad6e3aa09ca6a4789673f488f517338a049982c8863
   languageName: node
   linkType: hard
 

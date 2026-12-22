@@ -41,5 +41,34 @@ const customNextTypescript = nextTypescript.map((config) =>
 export default defineConfig([
   ...customNextVitals,
   ...customNextTypescript,
+  {
+    files: ['lib/home/**/*.ts', 'components/home/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  {
+    files: ['components/home/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'window',
+          property: 'localStorage',
+          message:
+            'Use getSafeBrowserStorage() from @/lib/home/capability so blocked storage never crashes mount.',
+        },
+        {
+          object: 'globalThis',
+          property: 'localStorage',
+          message:
+            'Use getSafeBrowserStorage() from @/lib/home/capability so blocked storage never crashes mount.',
+        },
+      ],
+    },
+  },
   globalIgnores(['node_modules/**', '.contentlayer/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
 ])

@@ -78,17 +78,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <link rel="manifest" href="/static/favicons/site.webmanifest" />
       <link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#5bbad5" />
       <meta name="msapplication-TileColor" content="#000000" />
-      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f6f1" />
+      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eee8dc" />
       <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#282c34" />
       <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
       <body className="bg-paper-bg pl-[calc(100vw-100%)] text-paper-text antialiased dark:bg-onedark-bg dark:text-onedark-text">
         <ThemeProviders>
           <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
           <SectionContainer variant="shell">
-            <div className="flex h-screen flex-col justify-between font-sans">
+            <div className="home-shell-frame flex h-screen flex-col justify-between font-sans">
               <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
                 <Header />
-                <main className="mb-auto">{children}</main>
+                <main className="home-shell-main mb-auto">{children}</main>
               </SearchProvider>
               <Footer />
             </div>

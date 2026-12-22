@@ -334,9 +334,9 @@ div.z-50:has(input[aria-controls='kbar-listbox']) {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) {
-  background-color: #f8f6f1;
-  border-color: #e2ddd3;
-  box-shadow: 0 20px 50px rgba(31, 30, 27, 0.14);
+  background-color: #eee8dc;
+  border-color: #cfc6b4;
+  box-shadow: 0 20px 50px rgba(31, 29, 25, 0.14);
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) {
@@ -346,7 +346,7 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .border-t {
-  border-color: #e2ddd3;
+  border-color: #cfc6b4;
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .border-t {
@@ -388,8 +388,8 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) kbd {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 {
-  background-color: #e8e3d9;
-  color: #3a3833;
+  background-color: #dcd4c3;
+  color: #2f2b24;
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 .text-gray-200 {
@@ -428,9 +428,9 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 
 
 /* Pliny NewsletterForm theme aligned with warm paper (light) and One Dark (dark). */
 #email-input {
-  background-color: #f2efe8;
-  border-color: #e2ddd3;
-  color: #1f1e1b;
+  background-color: #e6dfd0;
+  border-color: #cfc6b4;
+  color: #1f1d19;
 }
 
 #email-input::placeholder {
@@ -452,8 +452,8 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 
 }
 
 div.bg-gray-100:has(#email-input) {
-  background-color: #f2efe8;
-  border: 1px solid #e2ddd3;
+  background-color: #e6dfd0;
+  border: 1px solid #cfc6b4;
   border-radius: 0.75rem;
 }
 
@@ -461,4 +461,80 @@ div.bg-gray-100:has(#email-input) {
   background-color: #2f343f;
   border: 1px solid #3e4451;
   border-radius: 0.75rem;
+}
+
+/* Single-screen zero-scroll framing scoped strictly to '/' in viewport (detecting/3D) mode. */
+@media (scripting: enabled) {
+  .home-shell-frame:has([data-home-stage='viewport']) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .home-shell-main {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-inner {
+    margin-top: 0.5rem;
+    padding-bottom: 0.75rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials {
+    margin-bottom: 0;
+    align-items: center;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport'])
+    .site-footer-socials
+    > :not([hidden])
+    ~ :not([hidden]) {
+    margin-left: 0.75rem;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials svg {
+    width: 1rem;
+    height: 1rem;
+    color: #5c564b;
+    opacity: 0.78;
+    transition:
+      opacity 150ms ease,
+      color 150ms ease;
+  }
+
+  .dark .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials svg {
+    color: #8b92a0;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials a:hover svg,
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials a:focus-visible svg {
+    color: #1f1e1b;
+    opacity: 1;
+  }
+
+  .dark .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials a:hover svg,
+  .dark
+    .home-shell-frame:has([data-home-stage='viewport'])
+    .site-footer-socials
+    a:focus-visible
+    svg {
+    color: #dcdfe4;
+    opacity: 1;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-meta {
+    margin-bottom: 0;
+  }
+
+  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-credit {
+    display: none;
+  }
 }

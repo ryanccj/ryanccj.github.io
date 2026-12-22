@@ -9,11 +9,14 @@
     "serve": "next start",
     "analyze": "node scripts/generate-gallery.mjs && cross-env ANALYZE=true next build --webpack",
     "lint": "eslint --fix --ext .js,.jsx,.ts,.tsx .",
+    "lint:check": "eslint --ext .js,.jsx,.ts,.tsx .",
     "lint-fix": "eslint --fix --ext .js,.jsx,.ts,.tsx .",
+    "typecheck": "tsc --noEmit",
     "prepare": "husky",
     "gallery:generate": "node scripts/generate-gallery.mjs",
     "media:verify": "node scripts/verify-media.mjs",
     "test:gallery": "node --test scripts/gallery.test.mjs",
+    "test:home": "node scripts/test-home.mjs",
     "setup:lfs": "git lfs install --local --skip-repo && husky"
   },
   "dependencies": {
@@ -44,12 +47,14 @@
     "remark-gfm": "^4.0.0",
     "remark-math": "^6.0.0",
     "tailwindcss": "^3.4.3",
+    "three": "^0.188.0",
     "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
     "@svgr/webpack": "^8.0.1",
     "@types/mdx": "^2.0.12",
     "@types/react": "19.2.14",
+    "@types/three": "^0.188.0",
     "@typescript-eslint/eslint-plugin": "8.58.0",
     "@typescript-eslint/parser": "8.58.0",
     "cross-env": "^7.0.3",

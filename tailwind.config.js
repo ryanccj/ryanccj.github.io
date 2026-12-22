@@ -29,13 +29,13 @@ module.exports = {
         primary: colors.neutral,
         gray: colors.gray,
         paper: {
-          bg: '#f8f6f1',
-          surface: '#f2efe8',
-          hover: '#e8e3d9',
-          border: '#e2ddd3',
-          text: '#1f1e1b',
-          body: '#4a4740',
-          muted: '#747066',
+          bg: '#eee8dc',
+          surface: '#e6dfd0',
+          hover: '#dcd4c3',
+          border: '#cfc6b4',
+          text: '#1f1d19',
+          body: '#403b33',
+          muted: '#5c564b',
         },
         onedark: {
           bg: '#282c34',
@@ -80,7 +80,7 @@ module.exports = {
               borderLeftColor: '#d9d3c7',
             },
             hr: {
-              borderColor: '#e2ddd3',
+              borderColor: '#cfc6b4',
             },
             code: {
               color: theme('colors.indigo.500'),

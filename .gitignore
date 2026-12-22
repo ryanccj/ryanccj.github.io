@@ -30,6 +30,7 @@ public/sitemap.xml
 
 # misc
 .DS_Store
+*.tsbuildinfo
 
 # debug
 *.log
@@ -47,13 +48,17 @@ yarn-error.log*
 .contentlayer
 
 # agent
+AGENTS.md
+CLAUDE.md
 .agents/
 .claude/
 .codex/
 .gemini/
 .github/prompts/
 .github/skills/
+.rc-flow
 openspec/
+specs/
 data/source/
 
 # Rebuilt before dev/build; deployed via out/, never committed

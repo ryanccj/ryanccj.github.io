@@ -1,15 +1,17 @@
 {
   "mountain": 4,
-  "circuit": 2,
-  "power": 2,
   "code": 30,
   "web": 12,
+  "circuit": 2,
+  "power": 2,
+  "c": 1,
   "python": 23,
-  "ai": 10,
+  "ai": 13,
+  "ngs": 5,
   "algorithm": 3,
   "linux": 1,
   "travel": 2,
-  "c": 1,
   "r": 1,
-  "ngs": 5
+  "translation": 3,
+  "agent": 2
 }

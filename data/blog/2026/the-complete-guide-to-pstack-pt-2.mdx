@@ -1,0 +1,259 @@
+---
+title: 'The Complete Guide to pstack II'
+date: '2026-09-10'
+tags: ['AI', 'Agent', 'Translation']
+draft: false
+summary: '翻譯自 Lauren Tan 的 X 貼文，分享如何透過 pstack 進行研究、規劃、原型與架構設計，在維持高程式碼品質的同時大規模交付'
+---
+
+> 原文翻譯自 Lauren Tan ([@poteto](https://x.com/poteto)) 的 X 貼文 [The Complete Guide to pstack Pt. 2](https://x.com/poteto/status/2097732320606507506)。
+> Lauren 為前 Netflix, Meta React 工程師，後隨 Cursor 加入 xAI，現為 Grok Bot 主任工程師。
+> 本文是她親手打造的工作流 pstack 第二部分，探討如何運用 pstack 進行研究、規劃與架構設計。
+
+![The Complete Guide to pstack Pt. 2 封面圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/01-cover.jpg)
+
+在我的[上一篇文章](https://x.com/poteto/status/2094457600259842065)中，我向大家展示了為什麼「驗證（verification）」是我在使用 Agent 時一切工作的基石，以及如何開始建立你自己的驗證技能（verification skills）。最核心的教訓是：**如果一個 Agent 無法驗證自己的成果，其他一切都無足輕重**。你依然會是那個瓶頸，整天都在給你的 Agent 當保姆。
+
+但是一旦你建立了驗證機制，下一個問題就是：**你究竟該如何決定要構建什麼？**
+
+在這篇文章中，我將帶大家了解我如何利用 [pstack](https://x.ai/bot/plugin/9717366) 進行**研究（research）**、**規劃（planning）**、**原型設計（prototyping）** 與 **架構設計（architecture）**。正是這套工作流程，讓我能在保持極高程式碼品質的同時，每個月將數千個 PR 合併至正式環境。
+
+![poteto 在 2026 年 8 月底累積 5,053 個 commits 的統計圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/02-prs-august.jpg)
+
+> 八月底結算：正式環境共有 2,462 個 PRs
+
+## 指導比你聰明之人的藝術（The art of supervising someone smarter than you）
+
+回到 2024 年的舊時光，若要在系統中做任何修改，你首先需要閱讀足夠多的程式碼，以建立系統運作的心智模型（mental model）。根據程式碼庫的規模與複雜度，這可能需要花費你數小時，甚至數天到數個月的時間。如果只是一個小改動，你或許只需要對某個系統有局部理解就能應付；但如果要重構核心，你可能需要對整個架構的運作方式都具備完整的心智模型，才能正確且有效地完成重構。
+
+Agent 顯然打破了這道藩籬。現在你只需向 Agent 下 Prompt，它就能輕鬆完成系統變更，無論你對該程式庫的了解有多少。然而，要持續維持程式碼與使用者體驗的高品質依然非常困難，特別是當你本身並非領域專家、不知道該注意或要求什麼的時候。
+
+即使頂尖的前沿模型（frontier models）能力已經大幅提升，我依然經常觀察到兩種失敗模式（failure modes）：
+
+1. 它們無法完全理解你的意圖，因為指示定義得太過模糊或不足。
+2. 它們缺乏足夠的上下文（context）來正確執行工作。
+
+這兩個問題是息息相關的。能否用好 Agent，關鍵在於你能在多大程度上 **以高品質的上下文為 Agent 做好預熱與鋪陳**。你當然可以在不給足上下文的情況下寫出勉強能運行的程式碼，但我的經驗是，當你願意下功夫提供 Agent 所需的一切資訊時，產出的成果與品質會大幅提升。
+
+### 用自己的話複述（In your own words）
+
+前沿模型是非常強大的寫程式高手。面對舊模型時，我可能會鉅細靡遺地指令它做什麼，近乎微觀管理（micromanaging）；但最新一代的模型所寫出的程式碼往往能比你我寫得更好。因此，我希望在「告訴 Agent 我想達成什麼」與「給予它自由去以我想不到的方式解決問題」之間取得一個精妙的平衡。
+
+這就是在你未曾親自撰寫的程式碼庫上、且人類已無法在大腦中容納完整心智模型的時代，指導一個比你更聰明的對象的藝術。
+
+我喜歡使用的一種技巧是 **間接提示（indirect prompt）**。與其直接告訴 Agent 我要什麼，我更傾向於讓 Agent 自己引導出答案——用它自己的話來說。
+
+例如，當有人在 Slack 上回報一個問題時，我通常會要求 Agent 在動手做任何事之前，先閱讀該討論串並用自己的話重述問題。
+
+範例指令如下：
+
+> /poteto-mode read this slack thread. restate in your own words and in plain english what you think the underlying issue is
+> （閱讀這個 Slack 討論串。用你自己的話和淺顯直白的英文，重新陳述你認為底層的根本問題是什麼。）
+
+這能達成三個目的：
+
+第一，它強迫 Agent 將吵雜繁雜的對話壓縮成結構化的問題陳述。  
+第二，它能讓我立即察覺誤解。如果 Agent 執著於討論串中的假線索（red herring），我可以在它開始寫任何程式碼之前迅速將其導正。  
+第三，我沒有先入為主地給出自己的假設或推論，避免了把 Agent 帶進死胡同，或限制了它原本可能發揮的潛力。
+
+**建立心智模型（Building up a mental model）**
+
+要求 Agent 用你能理解的方式自我重新陳述，是與比你聰明的人協作時不可或缺的一環。這也是啟發我開發 [/teach](https://github.com/cursor/plugins/blob/main/pstack/skills/teach/SKILL.md) 技能的原因——它能幫助 Agent 用直觀的方式向你解釋事物。每當我需要確認 Agent 的做法是否合理時，我都會使用它。
+
+在底層，`/teach` 會調用 [/how](https://github.com/cursor/plugins/blob/main/pstack/skills/how/SKILL.md) 和 [/why](https://github.com/cursor/plugins/blob/main/pstack/skills/why/SKILL.md)。
+
+`/how` 追蹤執行階段的運作機制（runtime mechanics）。當你詢問 `/how` 時，Agent 會評估次系統的複雜度。如果該次系統跨越了多個目錄或微服務，它會使用像 Grok 這樣快速高效的模型，並行生成多個探險家 Agent（explorer agents）進行深入分析。
+
+> /how is virtualization implemented?
+> （虛擬化技術是如何實作的？）
+
+`/why` 探究動機與意圖。程式碼只會告訴你發生了什麼事，卻鮮少告訴你當初為什麼有人要這樣寫。當你執行 `/why` 時，pstack 會跨多個來源並行查詢歷史證據：Git 歷史與 PR 審查評論、Linear 任務工單、Notion 設計文件、Slack 對話、Datadog 監控數據、Sentry 錯誤日誌、程式碼血統（code lineage）以及分析資料倉儲事件。
+
+> /why are we still stuck an old version of node.js?
+> （為什麼我們還停留在舊版的 Node.js？）
+
+![/teach 結合多來源資訊建立完整心智模型的示意圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/03-teach-how-why.jpg)
+
+每當我想讓 Agent 重新陳述某件事以便讓我更好地理解並信任其工作時，我就會使用 `/teach`。
+
+> /teach me why you implemented it this way and not `<other way>`. what were the tradeoffs you made and why?
+> （教我你為什麼這樣實作而不是用 `<另一種方式>`？你權衡了哪些取捨，為什麼？）
+
+在實務中我也發現，`/teach` 技能所做的研究不僅對人類有用，**對 Agent 本身也同樣有極大助益**。即使是最新的前沿模型（雖然這也取決於 Agent 工具框架 harness 的品質），通常我發現它們依然常在沒有資料佐證或沒有實際閱讀程式碼建立心智模型的情況下，自信地給出定論。因此，要求它「教導你它打算做什麼以及為什麼」的過程，最終也反向幫助了 Agent 釐清思路。
+
+**從歷史中學習（Learning from history）**
+
+我的許多專案都跨越了多個對話視窗。舉例來說，幾個月前我在修復使用者在 Cursor 中回報的虛擬化 Bug 和效能問題。我意識到每次開啟新的對話時，我都必須重頭建立起 Agent 之前解決類似問題時所擁有的豐富上下文。
+
+我體會到：**過去的對話紀錄（transcripts）往往是極高價值上下文的金礦**。pstack 內建了 [/recall](https://github.com/cursor/plugins/blob/main/pstack/skills/recall/SKILL.md) 技能，可以從聊天歷史中提取近期的上下文，因此即使是全新的 Agent 也能具備正確的背景資訊，快速進入狀態。
+
+> /recall the work i did yesterday on virtualization and then read this bug report on slack
+> （召回我昨天在虛擬化方面所做的工作，然後閱讀 Slack 上的這份 Bug 回報。）
+
+結合使用 `/teach`、`/recall`、`/how` 和 `/why`，是我讓自己對程式碼庫的心智模型隨時保持最新，並壓縮成我易於理解與記憶的形式的方式。同時，這也大幅幫助了 Agent！
+
+### 以終為始（Working backwards）
+
+一旦理解了問題，你該如何規格化（specify）解決方案？
+
+![以終為始反向推導架構與實作的示意圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/04-working-backwards.jpg)
+
+在我看來，大多數具備「計畫模式（plan modes）」的工具框架往往 **過度詳細規範實作細節，而對其他關鍵部分描述不足**。這就是為什麼我在 pstack 中曾幽默地說過[「我不相信規劃（I don't believe in planning）」](https://github.com/cursor/plugins/blob/main/pstack/README.md#why-are-there-no-planning-skills)。事實上我是規劃的，只是我透過程式碼來規劃。
+
+對於某些特定類型的工作（例如建立供他人使用的共享程式碼或套件），我是**自述文件驅動開發（Readme Driven Development, RDD）**的忠實信徒。如果你不熟悉它，這是過去很流行的一種開發技術：在動手前先撰寫 README。這會迫使你戴上「開發者體驗（Developer Experience）」的帽子，從向假想使用者描述 API 開始，然後反向推導出實作與架構。
+
+例如，當我正在開發 Dune（我們內部為桌面應用程式打造的客戶端框架）時，我是從先為它寫一份教學指南（tutorial）開始的，這樣我才能體會使用它構建應用程式時的真實感受。至少我嘗試這麼做了——但要讓 Agent 產出優秀且易讀的內容著實是一場苦戰。因此，我必須先「磨刀」，打造了 [/technical-writing](https://github.com/cursor/plugins/blob/main/pstack/skills/technical-writing/SKILL.md) 技能。
+
+在沒有 `/technical-writing` 技能之前，第一版產出的 README 讀起來極其痛苦，因為它把不同目標混雜在一起：它試圖在同一份文件中同時充當教學課程、操作指引、架構解說與 API 參考，通篇充斥著典型的 AI 廢話（AI slop）和[造作的散文腔（mannered prose）](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#writing-density)。
+
+![Diátaxis 框架四種技術文件模式的插畫示意圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/05-technical-writing.jpg)
+
+`/technical-writing` 採用 [Diátaxis 框架](https://diataxis.fr/)將技術文件清晰地拆分為四種截然不同的模式：
+
+1. **Tutorial（教學課程）：** 做中學。引領新手按部就班構建出可見成果的課程。
+2. **How-to guide（操作指南）：** 為有經驗的使用者解決特定現實問題的步驟指引。
+3. **Reference（參考資料）：** 對機制、API 和設定旗標提供精簡、完整且具權威性的技術描述。
+4. **Explanation（原理說明）：** 高層次的深入討論，闡明設計背景、決策考量與權衡取捨。
+
+它同時結合了 [/unslop](https://github.com/cursor/plugins/blob/main/pstack/skills/unslop/SKILL.md)，能產出非常易讀的專業文件。
+
+以這種方式擬定計畫極為有效，因為它為 Agent 提供了一個**具體的目標與驗收基準**，讓它可以自行對照檢查工作成果。當然，這也讓人更容易理解 Agent 究竟要構建出什麼。
+
+pstack 的許多技能在設計階段會產生綜效。例如：
+
+> (1) /recall my work fixing virtualization bugs and perf issues from the past 7 days. use /how and /why to understand how our current virtualization implementation works.
+>
+> (2) then use /poteto-mode planning and /technical-writing to come up with a new virtualization engine that categorically eliminates flickering and jittering. let's start by writing a tutorial on how i would use this new package to virtualize a React app
+>
+> (3) after you write the plan, /teach me and prove to me why this new approach is superior to our current engine
+
+這裡的核心技巧在於提取深刻且豐富的上下文，賦予你的 Agent 與你擁有相同的視角來看待問題，而非僅看見問題的局部切片：
+
+1. 提示的第一部分召回了關於應用中虛擬化如何實作的過去與現在相關上下文。
+2. 第二部分引導 Agent 利用這些上下文（例如它先前修復過的錯誤），構思出一個能徹底杜絕這些問題的新架構設計。
+3. 最後一步是要求 Agent 向你「證明」這個新套件確實更優越。這正是像 [驗證技能（verification skills）](https://x.com/poteto/status/2094457600259842065)這樣的高品質工具發揮關鍵作用的地方。
+
+### 量百次，剪一刀（Measure a hundred times, cut once）
+
+![透過多個原型方案比較並以實證選出最佳解的示意圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/06-measure-hundred-times.jpg)
+
+在進行規劃時，我最常見到的兩個錯誤是：
+
+1. **直接接受 Agent 給出的第一個設計方案。**
+2. **在缺乏實證依據的情況下過度推演計畫（Overcooking the plan without empirical evidence）。**
+
+過去人類編寫程式碼時，常透過「設計文件（design docs）」相互協作。這些文件探討高階架構、考慮過的替代方案、取捨權衡以及特殊的實作備忘。在敲定最終設計前，反覆修改迭代好幾版是非常普遍的做法。
+
+面對 Agent，雖然我們可以省去繁瑣的設計文件形式，但我經常看到有人犯了「直接全盤接受 Agent 吐出的第一個方案」的錯誤。藉由 pstack，我們可以利用並行 Agent，將「深思熟慮，審慎下手（measure twice, cut once）」的理念發揮到極致。
+
+我們的作法是使用 [原型設計劇本（prototyping playbook）](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/prototype.md)。
+
+在 pstack 中，「劇本（playbooks）」並非獨立技能，而是位於 `/poteto-mode` 內部的參考指引文件。這些劇本會根據你正在處理的任務類型條件式載入（以節省 Token）。截至 0.15.0 版本為止共有 23 個劇本，每個劇本都包含了我執行特定任務時的標準工作流程。
+
+與技能不同的是，劇本會由 Agent 作為 `/poteto-mode` 的一部分自動取用。例如：
+
+> /poteto-mode prototype a few options for the new dropdown menu
+>
+> /poteto-mode fix this bug
+>
+> /poteto-mode eval this skill change
+
+原型設計是我最喜歡的 pstack 劇本之一。它針對一個目標給予多次嘗試的機會，並幫助 Agent 推理論證出最佳選項。這不僅適用於視覺原型的設計，也適用於為功能特徵、Bug 修復等探索不同的實作解決方案。
+
+> /poteto-mode prototype a few options for `<feature request>`. use /control-app\* and take videos/screenshots for me to review and choose from
+> （針對 `<需求>` 快速製作幾種原型方案。使用 /control-app\* 並擷取影片／截圖讓我審查和挑選。）
+
+_\* 備註：`/control-app` 是我們在[第一篇](https://x.com/poteto/status/2094457600259842065)中構建的驗證技能。_
+
+在對視覺界面變更製作原型時，Agent 會在你的應用程式或草稿目錄中建立即用即丟的草案程式碼。如果是在測試 UI 互動，它會把兩到三種變體設計放在一個簡單的切換開關（switcher）背後，接著透過 `/control-app` 技能自動驅動介面互動、擷取各版本的螢幕截圖，並測量實際的佈局表現或渲染時間。
+
+**原型設計就是以程式碼進行規劃。** 它賦予 Agent 自由探索問題空間的權利，並給予它們用你未曾想到的巧思驚豔你的機會。原型設計讓 Agent 能透過客觀實證（empirical evidence）自行解答問題，而無須苦苦等待人類的輸入。
+
+**大尺度變更的架構設計（Architecting bigger changes）**
+
+在 Agent 時代身為工程師，更重要的是將時間投資在架構規劃、挑選正確的資料結構，以及思考所建構的系統之間如何協同工作。至於瑣碎的實作細節，則全權交由 Agent 填補。
+
+![/architect 扎根、競技場草圖、交叉評審與實作迴圈示意圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/07-architect.jpg)
+
+pstack 附帶的另一個實用技能是 [/architect](https://github.com/cursor/plugins/blob/main/pstack/skills/architect/SKILL.md)。它將架構設計結構化為清晰、嚴謹的幾個階段：
+
+1. **扎根問題（Ground the problem）：** Agent 對受影響的系統執行 `/how` 與 `/why`，以建立對既有系統所有權與限制條件的準確心智模型。
+2. **草圖繪製（Sketch）：** Agent 進入架構競技場（architecture arena）。它會跨不同模型家族並行生成獨立的候選執行者（candidate runners）。每個執行者都會拿到問題扎根摘要，並起草一份完整的設計方案：呼叫端的使用範例草圖、核心型別定義、公開函式簽名（public function signatures）以及簡明的架構論述。這些通常只需勾勒出型別簽名即可，並衍生自我們期望呼叫端（call sites）使用時的模樣。每個執行者必須評估介面深度（interface depth）、檢驗在弱模型上的失敗模式，並根據我們的設計紅旗目錄進行篩選審查。
+3. **交叉評審與綜合裁決（Cross-judge and Synthesize）：** 一個使用不同於主 Agent 模型家族的交叉評審 Agent，會依照嚴格的評分規準（rubric）對所有候選方案進行評估。
+4. **依照草圖實作（Implement against the sketch）：** Agent 將草圖中的佔位主體替換為真實業務邏輯。如果在實作過程中 Agent 發現某個函式需要未預期的參數或額外狀態，它必須主動揭露這項分歧。
+5. **架構錯誤立即報廢重來（Scrap when the design is wrong）：** 如果在實作過程中發現最初的草圖是錯誤的，Agent 會果斷捨棄所有內容從頭來過。
+
+這裡的核心重點是為 Agent 提供一個自給自足的微型迴圈（mini-loop），使其能將來自不同模型家族的多個競爭設計綜合成一個最佳方案；同時保持嚴謹，在實證證據顯示架構錯誤時勇於捨棄設計。如果在無關的呼叫端反覆出現相同的臨時應急作法（workaround），或者型別系統被迫需要像 `any` 或強制轉型（forced casts）這樣的逃生艙口，這就是架構設計有缺陷的鐵證。
+
+> /architect this new `<feature request>`
+> （針對這個新的 `<需求>` 進行架構設計）
+
+這裡最重大的啟示是：利用 `/poteto-mode prototyping` 和 `/architect` 透過程式碼進行規劃，效率要遠遠高出許多。
+
+這也是為什麼我從不浪費時間對抽象的計畫進行對抗性審查（adversarial review）。Agent 面對純文字抽象計畫時很容易開始產生幻覺，幻想出理論上的風險，甚至憑空捏造出複雜的邊界案例去防範那些根本不會發生的問題。**切勿在計畫仍停留在抽象階段時過度推演烹調：讓 Agent 透過原型設計與自我驗證，用實證回答開放式問題。**
+
+### 好吧，但我真的想要一份規劃文件（Okay but I really want a planning doc）
+
+![多階段執行計畫逐項驗證與推進的示意圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-2/08-planning-doc.jpg)
+
+雖然 pstack 沒有內建單純的 planning 技能，但它隨附了一份[多階段規劃劇本（multi-phase planning playbook）](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md)。我通常會在 Agent 產出讓我滿意的設計架構之後使用它，作為建立戰術執行計畫（tactical execution plan）的途徑。
+
+> /poteto-mode turn this design into a plan
+> （將這個設計轉換為執行計畫）
+
+該計畫中的每一個任務項目都是圍繞著「證據與驗證」構建的。劇本會明確告知 Agent：單純通過測試絕不構成充分驗證。只有在它實際運行程式碼並驗證其確實如預期運作時，才算完成驗證。
+
+每份計畫都會經過自動化腳本檢查，驗證其結構與格式。一經核准，計畫就會逐項執行。每個產出的 PR 都是小巧、自給自足且容易審查的。
+
+對於極大規模的專案（例如可能需要花費我一整週的工作），我偶爾會選擇將這些計畫暫時 Commit 到程式庫中，以便其他 Agent 能知悉目前的進行狀態。但通常我在完成後就會將其刪除，避免留下令人困惑的歷史殘局。我認為永久保留規劃文件並沒有價值。
+
+## 實務工作流程示範（The workflow in practice）
+
+為了瞭解所有這些環節如何無縫串接，讓我們透過三個具體範例，看看我是如何提示（prompt）這些工作流程的。
+
+### 範例 1：調查原因不明的模糊 Bug（Researching an ambiguous bug）
+
+當正式環境發生問題且根本原因尚不明確時：
+
+> /poteto-mode investigate why background workers periodically fail with timeout errors. give me a breakdown of what we know, what data you used, and your best hypotheses.
+> （調查背景工作程序為何會週期性因 Timeout 錯誤而失敗。請整理一份摘要說明我們目前已知的事實、你參考了哪些數據，以及你最有把握的假說。）
+
+Agent 會並行探索程式碼庫、檢查監控數據指標以及歷史 Commit 紀錄，針對問題可能出在哪裡提供有憑有據的最佳推斷。
+
+### 範例 2：設計新服務的架構邊界（Designing a new service boundary）
+
+當要引入一個其他模組皆會依賴的全新次系統時：
+
+> /poteto-mode we need to add rate limiting for external webhooks. /architect this first, and answer any open questions with prototypes. let me review before proceeding.
+> （我們需要為外部 Webhook 加上速率限制（Rate limiting）。請先透過 /architect 進行架構設計，並以原型解決所有未定問題。在繼續進行前先讓我審核。）
+
+Agent 會扎根現有的 Webhook 架構，調用多個模型並行建立競爭設計方案，藉由拋棄式原型進行基準測試，最後交付一套乾淨且經過驗證的介面。
+
+### 範例 3：執行跨多個 PR 的大規模遷移（Executing a multi-PR migration）
+
+當需要橫跨大量檔案進行複雜重構時：
+
+> /poteto-mode create a plan to migrate our entire UI library to StyleX. break the migration into small, verifiable PRs. each PR must have its visual regression tests and live verification steps. i want the final result to be 100% identical compared to the original - bugs included
+> （建立一份將整套 UI 函式庫遷移至 StyleX 的計畫。將遷移拆解為小巧且可驗證的 PR。每個 PR 都必須包含視覺迴歸測試與即時線上驗證步驟。我要求最終結果與原版 100% 一致——連原本既有的 Bug 也必須包含在內。）
+
+Agent 會將工作拆解為彼此獨立的步驟，編寫可供稽核的檢核清單，並準備好每個單元，使其能夠安全地構建、驗證並合併。
+
+### 範例 4：修復 Slack 上回報的問題（Fix stuff people report on Slack）
+
+如果你曾在我們的 Issue 或反饋頻道中看過我的 Slack 留言，你可能經常看過這些經典指令：
+
+> \# 討論串已有充足的上下文  
+> /poteto-mode do it
+>
+> /poteto-mode repro this with /control-app. if it repros on main, fix it and show me a video as proof  
+> （使用 /control-app 重現此問題。如果能在 main 分支重現，請修復它並提供影片佐證。）
+
+我在本文介紹的許多技能其實早已被 `/poteto-mode` 自動整合調用，因此在絕大多數情況下，你只需要直接輸入 `/poteto-mode`，就能輕鬆搞定並繼續過你的生活！
+
+### 規劃的藝術（The art of planning）
+
+「計畫模式（Plan Mode）」常被當作一種說服自己「Agent 將會把事情做好」的心理安慰。但事實是：**抽象的計畫只會帶來進展的錯覺**。一份冗長的計畫看似代表你和 Agent 極度多產，但它很可能極度缺乏實質內容。
+
+**pstack** 提供了強大的工具組合，讓你能夠將徹底深入的調查、實證依據與嚴格的驗證機制結合在一起。當你以此方式進行規劃時，與 Agent 協同的工程開發將不再是一場賭博，而會轉變為一種可預測、可重複執行的科學過程。
+
+感謝閱讀，敬請期待第 3 部分！

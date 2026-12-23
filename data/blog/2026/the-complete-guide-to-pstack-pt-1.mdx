@@ -1,0 +1,242 @@
+---
+title: 'The Complete Guide to pstack I'
+date: '2026-09-01'
+tags: ['AI', 'Agent', 'Translation']
+draft: false
+summary: '翻譯自 Lauren Tan 的 X 貼文，介紹如何透過 pstack 建立高品質的驗證技能與 CLI 工具，讓 Agent 自主驗證成果'
+---
+
+> 原文翻譯自 Lauren Tan ([@poteto](https://x.com/poteto)) 的 X 貼文 [The Complete Guide to pstack Pt. 1](https://x.com/poteto/status/2094457600259842065)。
+> Lauren 為前 Netflix, Meta React 工程師，後隨 Cursor 加入 xAI，現為 Grok Bot 主任工程師。
+> 本文是她親手打造的工作流 pstack 第一部分，說明如何建立可重現的驗證技能（verification skill）、專屬 CLI 與功能地圖（Feature Map），並搭配 Cloud Agents 平行擴展開發。
+
+![The Complete Guide to pstack Pt. 1 封面圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-1/01-cover.jpg)
+
+在這個系列的文章中，我將向你展示我如何使用 [pstack](https://x.ai/bot/plugin/9717366)，這是一套我個人用來進行嚴謹工程工作的技能組合。它讓我能夠帶著高度的信心，每個月向生產環境發布 2,000 個 PR。
+
+![poteto 在 2026 年 8 月提交 2,011 個 commits 的統計圖](/static/images/blog/2026/the-complete-guide-to-pstack-pt-1/02-prs-shipped.jpg)
+
+就個人而言，我從未特別看重自己貢獻了多少行程式碼或提交了多少 PR。在 Agent 出現之前，沒人在意這些，而這也是理所當然的，因為單純的產出量並不總是等同於品質或給使用者帶來有感的成果，那只不過是虛榮指標罷了。
+
+但在建構 **pstack** 的過程中，我發現交付量確實很重要——尤其是當你能藉由 Agent 來維持甚至提升產品品質時。舉例來說，大約在 2 個月前我開始投入 [Grok Bot](https://x.com/@Bot)，當時它還處於初期階段，程式碼庫很新但也開始逐漸擴張。儘管團隊不斷壯大，現在每天都會將數百個 PR 合併到 Grok Bot 的程式碼庫中，但 **pstack** 讓我能夠為所有人維持高水準的程式碼品質，因為我持續監控程式碼、重構、新增 linter 規則與檢查，同時也進行功能開發。
+
+<TweetEmbed id="2090546476464451907" />
+
+> 每個團隊都需要一位園丁——靜靜看著湧入程式碼庫的 PR 串流、察覺不良異味（code smells）的人：本週第三個 isRecord、像常春藤般悄悄爬滿精心規劃花園的 lint 抑制註解。以一雙沉穩的手，修剪那些若放任不管就會讓整座花園淹沒在劣質程式碼（slop）裡的雜草。
+>
+> 細心照料，它才能維持成一座花園。你拔除的每一株雜草都會成為一條規則，讓它再也長不回來；少了這份功夫，最後長成什麼樣就只能聽天由命了。
+
+成為 Grok Bot 的園丁與維護者，是我只有透過 **pstack** 才能做到的事。在我們打造出原型後，早期的推進動能非常強勁，許多人陸續加入團隊。我抓住了一個關鍵契機，在系統持續開發擴充且零停機（zero downtime）的狀態下，將整個程式碼庫重構為具備堅固基礎的架構。這是一個擁有高品質、無論有多少工程師（最重要的是，還有非工程師）參與貢獻都能順利擴展的程式碼庫。這所有工作都需要我在 Grok Bot 開發的同時重構並改進其基礎設施，而唯有當基礎架構能夠跟上貢獻速度時，你才可能辦到這點。
+
+![Grok Bot 在 macOS 活動監視器中的低資源佔用表現](/static/images/blog/2026/the-complete-guide-to-pstack-pt-1/03-grok-bot.jpg)
+
+> Grok Bot 是目前市面上效率最高、效能最好的 AI 桌面應用程式之一
+
+證據就在 Grok Bot 本身。在接下來的幾週裡，我會與你分享使用 **pstack** 打造與維護高品質應用程式所需的一切知識。
+
+## 第一部分 – 驗證即是一切（Verification is all you need）
+
+工具箱中最關鍵的技能，就是具備高品質的「驗證技能」（verification skill）。這項技能的重要程度與維護價值極高，我認為它更像是關鍵基礎設施，而不僅僅只是「一項技能」。一個優秀的驗證技能能放大整個團隊（包括非工程師）的產出；如果做得夠好，你可以將整個團隊的產能提升 100 到 1000 倍。
+
+如果你對這個詞不熟悉，「驗證（verification）」指的是 Agent 能夠自行驗證其工作成果。它可以持續推進直到任務成功為止，因為它現在可以自行形成閉環，而你不再是卡住進度的瓶頸。如果你想了解我為 Cursor 打造第一個驗證技能的背後故事，歡迎參考我之前的文章 [Loops You Can Trust](https://x.com/poteto/status/2069824386283319343)。
+
+### 讓我們一起打造驗證技能
+
+首先，安裝 pstack，然後執行 [/create-verification-skill](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)。我同時也建議將 [Dr Eggbot](https://x.ai/bot/93gOz3op1UQdBdbekQFLK)（這是我用來協助打造高品質 Bot 的 Bot）加入你的陣容。Dr Eggbot 隨附於 [pstack](https://x.ai/bot/plugin/9717366) 中。它能教導寫程式的 Bot 如何使用它，也能以同樣的嚴謹度打造非程式碼類的 Bot。
+
+你可以讓 Dr Eggbot 為你建立一個工程師 Bot，接著要求該 Bot 執行 `/create-verification-skill`，並設定每日例行排程來執行 `/maintain-verification-skill`。
+
+![Dr Eggbot 簡介卡片](/static/images/blog/2026/the-complete-guide-to-pstack-pt-1/04-dr-eggbot.jpg)
+
+> 超愛 Dr Eggbot
+
+在它運行的同時，讓我們來看看這個技能具體做了什麼，以及它是如何為你打造出高品質的驗證技能。
+
+我將我們在打造 Grok Bot 和 Cursor 時所用的所有驗證技能精煉成了這個技能，將其作為一種「元技能」（meta-skill）。它能教會你的 Agent 如何為你自己的應用程式打造專屬的高品質驗證技能。
+
+此時，技術棧（tech stack）的選擇就顯得至關重要。舉例來說，如果你正在使用 Electron 開發應用程式或是建構 Web 應用，你就可以充分利用 JS 生態系中豐富的除錯工具。例如，[Chrome DevTools Protocol (CDP)](https://chromedevtools.github.io/devtools-protocol/) 讓你能使用與瀏覽器開發者工具完全相同的工具鏈。或者，如果你正在開發 iOS 應用程式，則可以利用模擬器（simulator）。
+
+在理想情況下，你希望能擁有與應用程式互動、進行除錯、擷取效能追蹤分析（perf traces）的能力，以及在手動開發應用程式時通常會使用的任何其他除錯與開發工具。如果你缺乏豐富的執行環境（runtime）可用，你可能需要讓 Agent 為你建立專用工具（例如使用 lldb，或是在開發環境中作為 sidecar 執行的自訂套件），或者直接善用現有可用資源。
+
+我個人深信 Agent 自主驗證的重要性，甚至會極度認真地建議：為了在軟體建構上取得不公平的競爭優勢與極致生產力，你應該親自打造豐富的除錯工具，甚至不惜更換技術棧。正如我先前所提到的，賦予 Agent 自行驗證工作成果的能力，能讓組織中的每個人都能參與貢獻並驗證其變更是否真正有效。你的技術棧越難除錯與控制，想要高效率地運用 Agent 就越困難。
+
+**使其具備可重現性（Make it Reproducible）**
+
+在 **pstack** 中，我們秉持著一項名為 [「打造槓桿」（Build the Lever）](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-build-the-lever/SKILL.md) 的原則。在建立技能的語境下，這意味著我們傾向於給予 Agent 工具，而不僅僅只是純 Markdown 說明。對於驗證技能而言，這代表需要打造一個精簡的 CLI 工具，將與應用程式的互動和除錯過程包裝成對 Agent 友善的小型公用程式。這樣一來，Agent 在執行任務時消耗的 token 會更少（只需執行一行 CLI 命令，而不是撰寫一次性的拋棄式腳本來點擊畫面），並能使你的驗證技能更具可重現性且易於測試。
+
+以下是 Agent 可能會為 Electron 應用程式建立的 CLI 假想範例：
+
+```shell
+# health
+node .cursor/skills/verify-atlas/control-atlas.mjs doctor
+
+# open a blank thread and send
+node .cursor/skills/verify-atlas/control-atlas.mjs new-session
+node .cursor/skills/verify-atlas/control-atlas.mjs send "list open tasks in this project"
+
+# keyboard path
+node .cursor/skills/verify-atlas/control-atlas.mjs press "Meta+KeyN"
+
+# accessibility snapshot of the live UI
+node .cursor/skills/verify-atlas/control-atlas.mjs snapshot
+
+# screenshot for evidence
+node .cursor/skills/verify-atlas/control-atlas.mjs screenshot /tmp/atlas-proof.png
+
+# wait for streaming / layout to settle
+node .cursor/skills/verify-atlas/control-atlas.mjs wait-settle
+
+# flip a feature flag for the session
+node .cursor/skills/verify-atlas/control-atlas.mjs feature-flag rooms_v2 on
+```
+
+現在，所有的 Agent 都可以使用這個 CLI 快速探索與除錯你的應用程式。你也可以開始著手規劃開發應用的開發者體驗（DevEx）：
+
+- 為開發資料庫植入假資料（seed data）
+- 如何處理身分驗證（auth）、測試使用者，以及針對測試／預備環境（staging environment）發出的 API 呼叫
+- 以一致的方式安裝並啟動開發環境
+
+所有這些內容，本來就是你在自己寫程式碼時很可能需要考慮的事。因此，請將這個 CLI 視為 Agent 在應用程式上進行開發工作的主要工具。請確保它維持良好的維護與測試！
+
+其他你可以考慮納入的範例命令：
+
+- **檢視（Inspection）:** `info`, `snapshot`, `screenshot`, `components`
+- **導航（Navigation）:** `home`, `new-session`, `select-project`, `select-runtime`, `scroll`
+- **互動（Interaction）:** `send`, `click`, `click-xy`, `aria-click`, `type`, `press`, `eval`, `upload-image`, `add-context`, `feature-flag`
+- **效能（Performance）:** `trace`, `profile`, `record`, `perf-metrics`, `wait-settle`
+- **串流（Streaming）:** `console`, `network-log`, `network-summary`
+- **健康與清理（Health & cleanup）:** `doctor`, `cleanup`, `watch --restart`
+
+一旦完成了這個基本設定，你應該就會開始看到 Agent 展現出顯著的進步。它們應該能夠輕鬆地瀏覽並除錯你的應用程式。
+
+我建議在嘗試進行任何更進階的操作之前，先花時間把這個 CLI 打磨好，確保它穩定無誤。你同時也需要思考（或要求你的 Agent 協助）設計一個對 Agent 友善的 CLI。網路上有許多資源可以指引 Agent，但我個人偏好的幾項關鍵特性包括：
+
+- API 易於組合——可參考 John Ousterhout 的深度模組（deep modules）哲學
+- 任何具有潛在破壞性副作用的命令都應提供 `--dry-run` 選項
+- 善用子命令（subcommands）來逐步公開功能，而非一次性全盤托出
+- 錯誤訊息必須非常具體詳盡，並明確告訴 Agent 下一步應該怎麼做
+- 提供豐富詳細的 `--help` 說明文字
+- 輸出應以機器可讀的格式呈現（例如 JSON）
+
+**利用 [Cloud Agents](https://cursor.com/docs/cloud-agent) 進行平行化，遠比使用 worktrees 更快**
+
+當你成功利用驗證技能推進並合併了幾個 PR 之後，你可能會開始思考是否能夠進行更高程度的平行化處理。舉例來說，如果一個 Agent 現在能夠依據你的 Prompt 大致將程式碼推進到可合併的狀態，那豈不是能讓你騰出精力同時運行更多 Agent？
+
+你的直覺反應可能是加入 worktree 支援，也就是讓 Agent 利用 git 建立程式碼庫的獨立副本，使其變更與主分支隔離進行。理論上，這能讓你在不同 Agent 的變更不會互相踩踏衝突的前提下，同時運行多個 Agent。
+
+但我強烈建議不要這麼做。首先，這會佔用你機器上大量的儲存空間與系統資源。根據你的儲存庫規模以及機器的效能，你或許能勉強透過 worktree 同時平行運行最多 10 個 Agent。但其實有更好的方法！
+
+Cursor 的 [Cloud Agents](https://cursor.com/docs/cloud-agent) 是運行在雲端（Cursor 基礎設施）上的 Agent。這些 Agent 擁有一台實體電腦的存取權限，這意味著它們可以安裝依賴套件、執行應用程式、錄製影片與截圖，並且像真實使用者一樣與你的應用互動。如果你在前一個步驟投入了足夠的心力打造優良的開發體驗，那麼設定 Cloud Agents 就不會是一件困難的事。當你第一次設定雲端環境時，我們會指派一個 Agent 來協助你正確設定並執行。在第一次建置之後，我們會拍攝[快照（snapshot）](https://cursor.com/docs/cloud-agent/builds)，這代表後續的 Cloud Agent 啟動運行都會非常迅速。
+
+我極度推薦花時間設定 Cloud Agents，因為它能解鎖平行化所帶來的巨大生產力提升。在後續的文章中，我會展示我是如何在雲端平行運行數百個子 Agent（subagents）的！但現在，請先設定好你的環境，讓它達到讓你能安心將所有 Agent 放手在雲端運行的狀態。
+
+**利用功能地圖（Feature Maps）保持 Agent 的靈巧機敏**
+
+隨著應用程式變得越來越複雜，Agent 需要更多指引才能找到功能並與之互動。為此，我想出了一種稱為「功能地圖（Feature Map）」的方法。顧名思義，它是整個應用程式中所有可用功能的可搜尋地圖，記錄了該功能的作用，以及如何從使用者的角度到達該功能。
+
+這是一份我為名為 Atlas 的假想應用程式所準備的 [Feature Map 範例](https://github.com/poteto/verification-skill-example/blob/main/.cursor/skills/verify-atlas/references/features/README.md)。它只不過是驗證技能的 `SKILL.md` 中提及的幾份 Markdown 檔案。
+
+你可以將此檔案放在任何地方，但在 `/create-verification-skill` 中，我們會自動在 `references/features` 目錄下建立一個 `README.md`。這個 README 本身就是地圖：對所有主要可用功能的高層次概覽，並附帶指向具體細節的連結。一個功能範例大致如下：
+
+````markdown
+# Preferences
+
+Full-screen preferences overlay and its tab set.
+
+## Sub-features
+
+- settings-overlay: full-screen overlay opened from the gear or Cmd/Ctrl+,
+- settings-nav: left nav of tabs (General, Appearance, Models, Plan & Usage, ...).
+- settings-search: in-overlay search (Cmd/Ctrl+K while settings is open).
+- theme-picker: quick theme control on Appearance.
+
+## How to get to it (user POV)
+
+Click the gear next to the account avatar, or press Cmd/Ctrl+,. Pick a tab from the left nav. Type in the preferences search box to jump. Escape or the close control dismisses.
+
+## Driving it with control-atlas
+
+```bash
+node .cursor/skills/verify-atlas/control-atlas.mjs press "Meta+Comma"
+node .cursor/skills/verify-atlas/control-atlas.mjs snapshot
+node .cursor/skills/verify-atlas/control-atlas.mjs press "Escape"
+```
+
+- Overlay root: look for a dialog/region named Preferences in the a11y tree.
+- Tabs: click by visible name. Plan & Usage may be absent for some account states.
+- While settings is open, Cmd/Ctrl+K is preferences search, not the global palette (see `multi-surface-journeys.md`).
+
+## Gotchas
+
+- Closing settings mid-suite can leave focus nowhere useful. `new-session` or `home` recovers.
+- Some tabs are entitlement-gated. Skip with an explicit account reason.
+````
+
+別擔心要親手撰寫這些內容！當你執行 **/create-verification-skill** 時，Agent 會自動遍歷你的應用程式、將所有內容分類編目，並為你建立這些參考資料。
+
+功能地圖（Feature Map）在與 CLI 結合時，正是 pstack 驗證技能如此出色的核心原因之一。現在 Agent 擁有了每個功能的背景資訊以及到達該功能的方法，既節省了上下文視窗（context window）中珍貴的 token，又能準確教會它該功能的用途與操作路徑。
+
+你可以將功能地圖視為一種「實體化記憶（materialized memory）」。如果你使用 Agent 已經有一段時間，可能對記憶（memory）的概念很熟悉——通常這些可能被存儲為簡單的 Markdown 檔案（例如 Obsidian 筆記庫），或者是像向量資料庫這樣更複雜的形式。就個人而言，我認為你的程式碼庫才是終極形式的記憶。程式碼是你和團隊所做決策的投影，代表著過去發生了什麼以及事情實際如何運作的唯一事實來源（source of truth）。功能地圖只不過是其更精簡的形式，旨在節省 token。而且因為它只是技能內部的 Markdown 檔案，所以每個向程式碼庫貢獻的人都能從這份共享記憶中受益。
+
+這意味著維護驗證技能極其重要。我建議每天至少執行一次 **/maintain-verification-skill**，以確保你的 Agent 永遠掌握控制應用程式的最新資訊。隨著你更頻繁地使用驗證技能，你可能還會發現 Agent 在開發應用程式時會自動更新它們。而 `/maintain-verification-skill` 則能捕捉所有被遺漏的部分。
+
+## 如何使用你的驗證技能
+
+作為參考，這裡有一個為假想應用程式建立的驗證技能範例：[https://github.com/poteto/verification-skill-example](https://github.com/poteto/verification-skill-example)。再次提醒，執行 **/create-verification-skill** 即可建立一個，其中包含基礎 CLI 與功能地圖。
+
+以下是我在 **pstack** 中通常的使用方式：
+
+首先，毫無疑問地，在你的 Prompt 開頭加上 **/poteto-mode**。如果你是透過 Cursor 使用 pstack，也可以在自動補齊 `/poteto-mode` 時按下 `Opt + Enter`（而非單純按 Enter）——這會將該技能新增為[自訂模式（Custom Mode）](https://cursor.com/changelog/08-19-26#custom-modes)，將技能釘選起來，讓 Agent 在每一個新對話輪次都能收到使用該技能的提醒。
+
+![在 Cursor 中將 /poteto-mode 釘選為 Custom Mode](/static/images/blog/2026/the-complete-guide-to-pstack-pt-1/05-cursor-custom-mode.png)
+
+> 輸入 /poteto-mode 並按下 Opt + Enter 將其固定為 Custom Mode
+
+在 Grok Bot 中，安裝[外掛程式（plugin）](https://x.ai/bot/plugin/9717366)，然後輸入 `/poteto-mode`。
+
+![在 Grok Bot 中啟用 Poteto Mode](/static/images/blog/2026/the-complete-guide-to-pstack-pt-1/06-grok-bot-pstack.png)
+
+> 你也可以在 Grok Bot 中使用 pstack！
+
+**範例：建構新功能**
+
+在建構新功能時，我通常會結合使用驗證技能與 `/poteto-mode`，要求 Agent 驗證其工作成果。舉例來說，我可能會輸入這樣的 Prompt：
+
+> /poteto-mode build `<功能描述，任何有用的背景資訊>`. use /control-app to verify your changes and show me a video and screenshots as proof
+
+其中 `/control-app` 是執行 `/create-verification-skill` 後產生的結果。而在 Grok Bot 中，我的 Prompt 通常會是這樣：
+
+> spawn a cloud agent to use /poteto-mode to build `<功能描述，任何有用的背景資訊>`. use /control-app to verify your changes and show me a video and screenshots as proof
+
+這裡唯一的微小差異在於，在 Grok Bot 中，你是要求 Bot 衍生（spawn）出一個 Cloud Agent，而不是讓它自己親自執行工作。我偏好這樣做的主要原因，是因為這能釋放 Bot 的精力去處理其他事情，並保持其上下文視窗的乾淨整潔。從這個層面來看，我把自己的 Bot 視為管理與監督 Cloud Agent 的協調者（coordinators）。Cloud Agent 也意味著你可以充分利用 Cursor 中具備獨立虛擬機器的各種模型，讓 Bot 所在的機器能騰出空間處理其他事務。
+
+**範例：效能最佳化工作**
+
+> spawn a cloud agent to use /poteto-mode to improve the initial loading time of our app. first use /control-app to take a trace of the status quo, and identify opportunities for improvement. then do a targeted fix and use /control-app + a [/swarm](https://github.com/cursor/plugins/blob/main/pstack/skills/swarm/SKILL.md) to confirm the win
+
+[/swarm](https://github.com/cursor/plugins/blob/main/pstack/skills/swarm/SKILL.md) 是最適合與驗證技能搭配的技能之一。它能平行擴展任意數量的 Cloud Agent 來運行驗證技能，因此你可以藉由足夠大的樣本數來確認效能是否確實提升，或是對應用進行模糊測試（fuzzing）以確保沒有破壞現有功能或造成退化（regression）。
+
+**範例：自動重現使用者回報的問題**
+
+當你對驗證技能感到滿意時，你可以將它們放入 Grok Bot 常規任務（routines）或 [Cursor Automations](https://cursor.com/docs/cloud-agent/automations) 中。常規任務與自動化讓你能排程執行任務，或在特定事件發生時觸發。
+
+舉例來說，如果你將使用者反饋導入 Slack，並且／或者擁有內部回饋頻道，你可以讓 Bot 監聽每條回報，並自動嘗試使用 Cloud Agent 重現問題。如果你的驗證技能和功能地圖夠完善，你甚至可以決定讓它自動修復這些問題。
+
+這就是為什麼我先前說驗證是你工具箱中最重要技能之一的原因。它為你奠定了建構新技能與常規任務的基石。而最重要的是，團隊中的每個人都能從中受益。
+
+## 投資你的驗證技能
+
+建立驗證技能後，請持續透過 `/maintain-verification-skill` 保持其銳利敏捷。持續改進 CLI，並像維護關鍵基礎設施一樣投資這項技能。你甚至可能想為它安排值班輪調（on-call rotation）——正因為它能為你的團隊解鎖 100 到 1000 倍的生產力，其重要性不言而喻。
+
+這項技能是我們在 **pstack** 指南中將要介紹的許多其他技能的基礎，並且能與所有技能完美結合。
+
+- pstack: [https://x.ai/bot/plugin/9717366](https://x.ai/bot/plugin/9717366) ([github 連結](https://github.com/cursor/plugins/tree/main/pstack))
+- Dr Eggbot: [https://x.ai/bot/93gOz3op1UQdBdbekQFLK](https://x.ai/bot/93gOz3op1UQdBdbekQFLK)
+
+我建議將 [Dr Eggbot](https://x.ai/bot/93gOz3op1UQdBdbekQFLK)（協助你建立高品質 Bot 的機器人）加入你的團隊陣容。Dr Eggbot 隨附於 pstack。它會教導撰寫程式碼的 Bot 如何使用它，並能以同樣嚴謹的標準打造非程式碼類的 Bot。
+
+你可以請 Dr Eggbot 為你建立一個工程師 Bot，接著要求該 Bot 執行 `/create-verification-skill`，並設定每日排程來執行 `/maintain-verification-skill`。
+
+感謝閱讀，敬請期待 Part 2！
+
+### Next: [The Complete Guide to pstack II](https://ryanccj.github.io/blog/2026/the-complete-guide-to-pstack-pt-2)

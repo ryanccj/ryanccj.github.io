@@ -324,9 +324,9 @@ input:-webkit-autofill:focus {
   }
 }
 
-/* KBar search modal theme aligned with warm paper (light) and One Dark (dark). */
+/* KBar search modal theme aligned with light (white) and One Dark (dark). */
 div.z-50:has(input[aria-controls='kbar-listbox']) {
-  background-color: rgba(31, 30, 27, 0.16);
+  background-color: rgba(17, 24, 39, 0.16);
 }
 
 .dark div.z-50:has(input[aria-controls='kbar-listbox']) {
@@ -334,9 +334,9 @@ div.z-50:has(input[aria-controls='kbar-listbox']) {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) {
-  background-color: #eee8dc;
-  border-color: #cfc6b4;
-  box-shadow: 0 20px 50px rgba(31, 29, 25, 0.14);
+  background-color: #ffffff;
+  border-color: #e5e7eb;
+  box-shadow: 0 20px 50px rgba(17, 24, 39, 0.12);
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) {
@@ -346,7 +346,7 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .border-t {
-  border-color: #cfc6b4;
+  border-color: #e5e7eb;
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .border-t {
@@ -362,11 +362,11 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-primary-6
 }
 
 input[aria-controls='kbar-listbox'] {
-  color: #1f1e1b;
+  color: #111827;
 }
 
 input[aria-controls='kbar-listbox']::placeholder {
-  color: #747066;
+  color: #6b7280;
 }
 
 .dark input[aria-controls='kbar-listbox'] {
@@ -378,8 +378,8 @@ input[aria-controls='kbar-listbox']::placeholder {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) kbd {
-  color: #747066;
-  border-color: #d5cfc3;
+  color: #6b7280;
+  border-color: #d1d5db;
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) kbd {
@@ -388,12 +388,12 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) kbd {
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 {
-  background-color: #dcd4c3;
-  color: #2f2b24;
+  background-color: #f3f4f6;
+  color: #111827;
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 .text-gray-200 {
-  color: #747066;
+  color: #6b7280;
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 {
@@ -409,8 +409,8 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 kbd {
-  color: #5f5b52;
-  border-color: #c9c2b5;
+  color: #4b5563;
+  border-color: #d1d5db;
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600 kbd {
@@ -419,22 +419,22 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .bg-primary-600
 }
 
 div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 {
-  color: #4a4740;
+  color: #374151;
 }
 
 .dark div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 {
   color: #dcdfe4;
 }
 
-/* Pliny NewsletterForm theme aligned with warm paper (light) and One Dark (dark). */
+/* Pliny NewsletterForm theme aligned with light (white) and One Dark (dark). */
 #email-input {
-  background-color: #e6dfd0;
-  border-color: #cfc6b4;
-  color: #1f1d19;
+  background-color: #f9fafb;
+  border-color: #e5e7eb;
+  color: #111827;
 }
 
 #email-input::placeholder {
-  color: #747066;
+  color: #6b7280;
 }
 
 .dark #email-input {
@@ -452,8 +452,8 @@ div.rounded-2xl:has(> div > input[aria-controls='kbar-listbox']) .text-gray-700 
 }
 
 div.bg-gray-100:has(#email-input) {
-  background-color: #e6dfd0;
-  border: 1px solid #cfc6b4;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
   border-radius: 0.75rem;
 }
 
@@ -503,7 +503,7 @@ div.bg-gray-100:has(#email-input) {
   .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials svg {
     width: 1rem;
     height: 1rem;
-    color: #5c564b;
+    color: #6b7280;
     opacity: 0.78;
     transition:
       opacity 150ms ease,
@@ -516,7 +516,7 @@ div.bg-gray-100:has(#email-input) {
 
   .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials a:hover svg,
   .home-shell-frame:has([data-home-stage='viewport']) .site-footer-socials a:focus-visible svg {
-    color: #1f1e1b;
+    color: #111827;
     opacity: 1;
   }
 

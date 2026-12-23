@@ -279,7 +279,7 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
         role="application"
         aria-label="Interactive 3D topographic tag landscape. Drag to orbit, scroll to zoom, click or press Space to drop a particle and discover a recommended post."
         onKeyDown={handleStageKeyDown}
-        className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-[#ba985a]/50 dark:focus-visible:ring-[#d7ba78]/50"
+        className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-[#d7ba78]/50"
       >
         {/* Full-bleed transparent WebGL2 canvas host */}
         <div
@@ -322,10 +322,10 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
                   e.stopPropagation()
                   handlePeakClick(peak)
                 }}
-                className="home-peak-label group pointer-events-none absolute left-0 top-0 select-none rounded-full border border-paper-border/80 bg-paper-bg/85 px-2.5 py-0.5 text-xs font-medium tracking-tight text-paper-text opacity-0 shadow-sm backdrop-blur-sm transition-[opacity,background-color,border-color,color,box-shadow] duration-200 will-change-transform hover:border-[#825c1f] hover:text-[#664615] data-[visible=true]:pointer-events-auto data-[active=true]:z-[3] data-[active=true]:border-[#7d581c] data-[highlighted=true]:border-[#825c1f] data-[active=true]:bg-[#7d581c] data-[active=true]:text-[#fdfaf2] data-[visible=true]:opacity-95 data-[active=true]:shadow-md data-[active=true]:shadow-[#7d581c]/35 data-[active=true]:ring-2 data-[active=true]:ring-[#7d581c]/35 dark:border-onedark-border/80 dark:bg-onedark-bg/85 dark:text-onedark-text dark:hover:border-[#d7ba78] dark:hover:text-[#d7ba78] dark:data-[active=true]:border-[#d7ba78] dark:data-[highlighted=true]:border-[#d7ba78] dark:data-[active=true]:bg-[#d7ba78] dark:data-[active=true]:text-[#1f232a] dark:data-[active=true]:shadow-[#d7ba78]/35 dark:data-[active=true]:ring-[#d7ba78]/35"
+                className="home-peak-label group pointer-events-none absolute left-0 top-0 select-none rounded-full border border-paper-border/80 bg-paper-bg/85 px-2.5 py-0.5 text-xs font-medium tracking-tight text-paper-text opacity-0 shadow-sm backdrop-blur-sm transition-[opacity,background-color,border-color,color,box-shadow] duration-200 will-change-transform hover:border-[#d7ba78] hover:bg-[#d7ba78]/20 hover:text-[#1f232a] data-[visible=true]:pointer-events-auto data-[active=true]:z-[3] data-[active=true]:border-[#d7ba78] data-[highlighted=true]:border-[#d7ba78] data-[active=true]:bg-[#d7ba78] data-[active=true]:text-[#1f232a] data-[visible=true]:opacity-95 data-[active=true]:shadow-md data-[active=true]:shadow-[#d7ba78]/35 data-[active=true]:ring-2 data-[active=true]:ring-[#d7ba78]/35 dark:border-onedark-border/80 dark:bg-onedark-bg/85 dark:text-onedark-text dark:hover:border-[#d7ba78] dark:hover:bg-onedark-bg/85 dark:hover:text-[#d7ba78] dark:data-[active=true]:border-[#d7ba78] dark:data-[highlighted=true]:border-[#d7ba78] dark:data-[active=true]:bg-[#d7ba78] dark:data-[active=true]:text-[#1f232a] dark:data-[active=true]:shadow-[#d7ba78]/35 dark:data-[active=true]:ring-[#d7ba78]/35"
               >
                 <span>{peak.label}</span>
-                <span className="ml-1 text-[10px] text-paper-muted group-data-[active=true]:text-[#fdfaf2]/95 dark:text-onedark-muted dark:group-data-[active=true]:text-[#1f232a]/85">
+                <span className="ml-1 text-[10px] text-paper-muted group-data-[active=true]:text-[#1f232a]/85 dark:text-onedark-muted dark:group-data-[active=true]:text-[#1f232a]/85">
                   {peak.count}
                 </span>
               </button>
@@ -399,7 +399,7 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-paper-muted dark:text-onedark-muted">
-                  <span className="rounded-full bg-[#ba985a]/15 px-2 py-0.5 text-[#6d4c17] dark:bg-[#d7ba78]/15 dark:text-[#d7ba78]">
+                  <span className="rounded-full bg-[#d7ba78]/35 px-2 py-0.5 text-[#1f232a] dark:bg-[#d7ba78]/15 dark:text-[#d7ba78]">
                     {recommendation.post.source === 'paper' ? 'Paper' : 'Blog'}
                   </span>
                   {recommendation.post.tags.map((tag) => (

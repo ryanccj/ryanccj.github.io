@@ -29,13 +29,13 @@ module.exports = {
         primary: colors.neutral,
         gray: colors.gray,
         paper: {
-          bg: '#eee8dc',
-          surface: '#e6dfd0',
-          hover: '#dcd4c3',
-          border: '#cfc6b4',
-          text: '#1f1d19',
-          body: '#403b33',
-          muted: '#5c564b',
+          bg: '#ffffff',
+          surface: '#f9fafb',
+          hover: '#f3f4f6',
+          border: '#e5e7eb',
+          text: '#111827',
+          body: '#4b5563',
+          muted: '#6b7280',
         },
         onedark: {
           bg: '#282c34',
@@ -55,7 +55,7 @@ module.exports = {
       typography: ({ theme }) => ({
         DEFAULT: {
           css: {
-            color: '#3a3833',
+            color: '#374151',
             a: {
               color: theme('colors.primary.600'),
               '&:hover': {
@@ -64,23 +64,23 @@ module.exports = {
               code: { color: theme('colors.primary.500') },
             },
             'h1,h2': {
-              color: '#1f1e1b',
+              color: '#111827',
               fontWeight: '700',
               letterSpacing: theme('letterSpacing.tight'),
             },
             h3: {
-              color: '#1f1e1b',
+              color: '#111827',
               fontWeight: '600',
             },
             strong: {
-              color: '#1f1e1b',
+              color: '#111827',
             },
             blockquote: {
-              color: '#5f5b52',
-              borderLeftColor: '#d9d3c7',
+              color: '#4b5563',
+              borderLeftColor: '#e5e7eb',
             },
             hr: {
-              borderColor: '#cfc6b4',
+              borderColor: '#e5e7eb',
             },
             code: {
               color: theme('colors.indigo.500'),

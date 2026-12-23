@@ -54,6 +54,9 @@ test('packPeakUniforms creates a fixed-length Float32Array capped at MAX_SHADER_
     `Expected bright Warm Paper base, got luminance=${lightLuminance}`
   )
   assert.ok(darkLuminance < 0.25, `Expected dark One Dark base, got luminance=${darkLuminance}`)
+  assert.notDeepEqual(light.base, dark.base)
   assert.notDeepEqual(light.contourMajor, dark.contourMajor)
-  assert.notDeepEqual(light.peakGlow, dark.peakGlow)
+  assert.deepEqual(light.peakGlow, dark.peakGlow)
+  assert.deepEqual(light.particleCore, dark.particleCore)
+  assert.deepEqual(light.particleTrail, dark.particleTrail)
 })

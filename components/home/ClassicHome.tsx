@@ -40,7 +40,7 @@ export default function ClassicHome({
                 className="inline-flex items-center gap-2 rounded-full border border-paper-border bg-paper-surface px-4 py-2 text-sm font-medium text-paper-body transition hover:border-paper-muted/70 hover:bg-paper-hover hover:text-paper-text dark:border-onedark-border dark:bg-onedark-elevated dark:text-onedark-body dark:hover:border-onedark-muted dark:hover:bg-onedark-hover dark:hover:text-onedark-text"
               >
                 <span
-                  className="inline-block h-2 w-2 rounded-full bg-[#ba985a] dark:bg-[#d7ba78]"
+                  className="inline-block h-2 w-2 rounded-full bg-[#d7ba78]"
                   aria-hidden="true"
                 />
                 <span>3D View</span>

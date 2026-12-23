@@ -56,6 +56,32 @@ function createSrgbColor(rgb: readonly [number, number, number]): THREE.Color {
   return new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace)
 }
 
+function createCirclePointTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null
+  const size = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+
+  const center = size / 2
+  const radius = size / 2 - 2
+  const gradient = ctx.createRadialGradient(center, center, radius * 0.78, center, center, radius)
+  gradient.addColorStop(0, 'rgba(255, 255, 255, 1)')
+  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)')
+
+  ctx.clearRect(0, 0, size, size)
+  ctx.fillStyle = gradient
+  ctx.beginPath()
+  ctx.arc(center, center, radius, 0, Math.PI * 2)
+  ctx.fill()
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.needsUpdate = true
+  return texture
+}
+
 function createVec4PeakArray(peaks: readonly TagPeak[]): {
   vectors: THREE.Vector4[]
   count: number
@@ -85,6 +111,7 @@ export class TerrainEngine {
   private readonly terrainMaterial: THREE.ShaderMaterial
   private readonly terrainMesh: THREE.Mesh
   private readonly peakMarkerGeometry: THREE.BufferGeometry
+  private readonly peakMarkerTexture: THREE.CanvasTexture | null
   private readonly peakMarkerMaterial: THREE.PointsMaterial
   private readonly peakMarkers: THREE.Points
   private readonly particleGeometry: THREE.SphereGeometry
@@ -211,12 +238,15 @@ export class TerrainEngine {
     this.terrainMesh = new THREE.Mesh(this.terrainGeometry, this.terrainMaterial)
     this.scene.add(this.terrainMesh)
 
-    // Subtle summit anchor beacons
+    // Subtle summit anchor beacons (circular anti-aliased dots)
     this.peakMarkerGeometry = new THREE.BufferGeometry()
     this.updatePeakMarkerPositions()
+    this.peakMarkerTexture = createCirclePointTexture()
     this.peakMarkerMaterial = new THREE.PointsMaterial({
       color: createSrgbColor(initialPalette.peakGlow),
-      size: 0.14,
+      map: this.peakMarkerTexture ?? undefined,
+      alphaTest: 0.01,
+      size: 0.17,
       sizeAttenuation: true,
       transparent: true,
       opacity: 0.85,
@@ -430,6 +460,7 @@ export class TerrainEngine {
     this.terrainGeometry.dispose()
     this.terrainMaterial.dispose()
     this.peakMarkerGeometry.dispose()
+    this.peakMarkerTexture?.dispose()
     this.peakMarkerMaterial.dispose()
     this.particleGeometry.dispose()
     this.particleMaterial.dispose()

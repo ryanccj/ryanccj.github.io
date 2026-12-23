@@ -7,14 +7,14 @@ export interface PackedPeakUniforms {
 }
 
 const LIGHT_PALETTE: TerrainPalette = {
-  // Soft Vintage Paper (#eee8dc) + warm stone relief + deep charcoal-umber contours
-  base: [0.933, 0.91, 0.863],
-  slope: [0.82, 0.776, 0.698],
-  contourMinor: [0.525, 0.482, 0.412],
-  contourMajor: [0.255, 0.231, 0.196],
-  peakGlow: [0.686, 0.522, 0.243],
-  particleCore: [0.722, 0.463, 0.11],
-  particleTrail: [0.643, 0.459, 0.176],
+  // Pure white (#ffffff) + cool neutral stone relief + slate-charcoal contours + sand gold (#d7ba78)
+  base: [1.0, 1.0, 1.0],
+  slope: [0.922, 0.933, 0.945],
+  contourMinor: [0.631, 0.663, 0.706],
+  contourMajor: [0.243, 0.271, 0.314],
+  peakGlow: [0.843, 0.729, 0.471],
+  particleCore: [0.961, 0.855, 0.576],
+  particleTrail: [0.843, 0.729, 0.471],
 }
 
 const DARK_PALETTE: TerrainPalette = {

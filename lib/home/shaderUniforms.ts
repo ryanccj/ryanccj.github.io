@@ -15,6 +15,8 @@ const LIGHT_PALETTE: TerrainPalette = {
   peakGlow: [0.843, 0.729, 0.471],
   particleCore: [0.961, 0.855, 0.576],
   particleTrail: [0.843, 0.729, 0.471],
+  glyphInk: [0.165, 0.192, 0.231],
+  glyphSubtle: [0.514, 0.553, 0.608],
 }
 
 const DARK_PALETTE: TerrainPalette = {
@@ -26,6 +28,8 @@ const DARK_PALETTE: TerrainPalette = {
   peakGlow: [0.843, 0.729, 0.471],
   particleCore: [0.961, 0.855, 0.576],
   particleTrail: [0.843, 0.729, 0.471],
+  glyphInk: [0.761, 0.804, 0.878],
+  glyphSubtle: [0.435, 0.478, 0.561],
 }
 
 export function packPeakUniforms(

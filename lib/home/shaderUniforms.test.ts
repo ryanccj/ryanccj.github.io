@@ -47,8 +47,11 @@ test('packPeakUniforms creates a fixed-length Float32Array capped at MAX_SHADER_
   const light = getTerrainPalette('light')
   const dark = getTerrainPalette('dark')
 
-  const lightLuminance = 0.299 * light.base[0] + 0.587 * light.base[1] + 0.114 * light.base[2]
-  const darkLuminance = 0.299 * dark.base[0] + 0.587 * dark.base[1] + 0.114 * dark.base[2]
+  const luminance = (rgb: readonly [number, number, number]) =>
+    0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+
+  const lightLuminance = luminance(light.base)
+  const darkLuminance = luminance(dark.base)
   assert.ok(
     lightLuminance > 0.85,
     `Expected bright Warm Paper base, got luminance=${lightLuminance}`
@@ -59,4 +62,37 @@ test('packPeakUniforms creates a fixed-length Float32Array capped at MAX_SHADER_
   assert.deepEqual(light.peakGlow, dark.peakGlow)
   assert.deepEqual(light.particleCore, dark.particleCore)
   assert.deepEqual(light.particleTrail, dark.particleTrail)
+
+  // Calibrated glyphInk and glyphSubtle RGB contrast in both themes
+  for (const tuple of [light.glyphInk, light.glyphSubtle, dark.glyphInk, dark.glyphSubtle]) {
+    assert.equal(tuple.length, 3)
+    for (const c of tuple) {
+      assert.ok(Number.isFinite(c) && c >= 0 && c <= 1, `Invalid RGB channel: ${c}`)
+    }
+  }
+
+  const lightInkLum = luminance(light.glyphInk)
+  const lightSubtleLum = luminance(light.glyphSubtle)
+  assert.ok(
+    lightInkLum < lightSubtleLum && lightSubtleLum < lightLuminance,
+    `Expected light glyphInk (${lightInkLum}) < glyphSubtle (${lightSubtleLum}) < base (${lightLuminance})`
+  )
+  assert.ok(
+    lightLuminance - lightInkLum > 0.5,
+    `Expected high light-mode ink contrast, got delta=${lightLuminance - lightInkLum}`
+  )
+
+  const darkInkLum = luminance(dark.glyphInk)
+  const darkSubtleLum = luminance(dark.glyphSubtle)
+  assert.ok(
+    darkInkLum > darkSubtleLum && darkSubtleLum > darkLuminance,
+    `Expected dark glyphInk (${darkInkLum}) > glyphSubtle (${darkSubtleLum}) > base (${darkLuminance})`
+  )
+  assert.ok(
+    darkInkLum - darkLuminance > 0.45,
+    `Expected high dark-mode ink contrast, got delta=${darkInkLum - darkLuminance}`
+  )
+
+  assert.notDeepEqual(light.glyphInk, dark.glyphInk)
+  assert.notDeepEqual(light.glyphSubtle, dark.glyphSubtle)
 })

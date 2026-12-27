@@ -107,4 +107,26 @@ export interface TerrainPalette {
   readonly peakGlow: readonly [number, number, number]
   readonly particleCore: readonly [number, number, number]
   readonly particleTrail: readonly [number, number, number]
+  readonly glyphInk: readonly [number, number, number]
+  readonly glyphSubtle: readonly [number, number, number]
 }
+
+export type TerrainRevealPhase = 'rising' | 'settled' | 'collapsing'
+
+export type TerrainRevealState<TField> =
+  | {
+      readonly phase: 'rising'
+      readonly progress: number // [0, 1]
+      readonly activeField: TField
+    }
+  | {
+      readonly phase: 'settled'
+      readonly progress: 1
+      readonly activeField: TField
+    }
+  | {
+      readonly phase: 'collapsing'
+      readonly progress: number // [0, 1], decreasing toward 0
+      readonly activeField: TField
+      readonly pendingField: TField
+    }

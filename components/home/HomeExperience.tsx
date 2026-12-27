@@ -63,6 +63,7 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
   const lastRecommendedIdRef = useRef<string | undefined>(undefined)
   const recommendationRef = useRef<RecommendationResult | null>(recommendation)
   const activeThemeRef = useRef<ThemeMode>(activeTheme)
+  const prefersReducedMotionRef = useRef<boolean>(false)
 
   useEffect(() => {
     activeThemeRef.current = activeTheme
@@ -94,6 +95,7 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
     const prefersReducedMotion = Boolean(
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
     )
+    prefersReducedMotionRef.current = prefersReducedMotion
     const preference = readViewPreference(getSafeBrowserStorage())
 
     setSeed(createRandomSeed())
@@ -106,6 +108,30 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
       })
     )
   }, [hasTags])
+
+  // Propagate live OS prefers-reduced-motion changes without recreating WebGL context
+  useEffect(() => {
+    const mediaQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!mediaQuery) return
+
+    prefersReducedMotionRef.current = mediaQuery.matches
+    const handleChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotionRef.current = event.matches
+      engineRef.current?.setReducedMotion(event.matches)
+    }
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange)
+      return () => {
+        mediaQuery.removeEventListener('change', handleChange)
+      }
+    }
+
+    mediaQuery.addListener?.(handleChange)
+    return () => {
+      mediaQuery.removeListener?.(handleChange)
+    }
+  }, [])
 
   const handleLabelsProject = useCallback((projected: readonly ProjectedPeakLabel[]) => {
     const cache = labelCacheRef.current
@@ -166,6 +192,7 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
           container: canvasHostRef.current,
           field: fieldRef.current,
           theme: activeThemeRef.current,
+          reducedMotion: prefersReducedMotionRef.current,
           initialActiveTags: recommendationRef.current?.post.tags ?? [],
           onParticleSettled: (roll) => {
             const rec = recommendPostForPosition(fieldRef.current, topography.posts, roll.end, {
@@ -227,7 +254,11 @@ export default function HomeExperience({ topography, classicPosts }: HomeExperie
   }, [viewState, hasTags])
 
   const handleReseed = useCallback(() => {
-    setSeed(createRandomSeed())
+    engineRef.current?.cancelParticle()
+    setSeed((prev) => {
+      const next = createRandomSeed()
+      return next === prev ? (next + 1) >>> 0 : next
+    })
     setRecommendation(null)
     setHasDroppedParticle(false)
     engineRef.current?.resetCamera()

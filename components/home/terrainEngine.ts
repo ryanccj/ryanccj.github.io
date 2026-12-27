@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { GLYPH_ATLAS_COLS, GLYPH_ATLAS_ROWS, TERRAIN_GLYPH_CHARS } from '@/lib/home/glyphAtlas'
 import {
   DEFAULT_CAMERA_ORBIT,
   clampCameraOrbit,
@@ -7,6 +8,13 @@ import {
   selectVisiblePeakLabels,
 } from '@/lib/home/interaction'
 import { simulateParticleRoll } from '@/lib/home/physics'
+import {
+  createInitialRevealState,
+  getRevealVisualState,
+  requestTerrainReseed,
+  settleTerrainReveal,
+  stepTerrainReveal,
+} from '@/lib/home/revealState'
 import { getTerrainPalette, packPeakUniforms } from '@/lib/home/shaderUniforms'
 import { MAX_SHADER_PEAKS, computeTerrainMaxHeightBound } from '@/lib/home/topography'
 import type {
@@ -15,6 +23,7 @@ import type {
   TagPeak,
   TerrainField,
   TerrainPalette,
+  TerrainRevealState,
   ThemeMode,
 } from '@/lib/home/types'
 import { TERRAIN_FRAGMENT_SHADER, TERRAIN_VERTEX_SHADER } from './terrainShaders'
@@ -35,6 +44,7 @@ export interface TerrainEngineOptions {
   readonly container: HTMLElement
   readonly field: TerrainField
   readonly theme: ThemeMode
+  readonly reducedMotion?: boolean
   readonly initialActiveTags?: readonly string[]
   readonly onParticleSettled: (result: ParticleRollResult) => void
   readonly onLabelsProject: (labels: readonly ProjectedPeakLabel[]) => void
@@ -82,6 +92,64 @@ function createCirclePointTexture(): THREE.CanvasTexture | null {
   return texture
 }
 
+function createGlyphAtlasTexture(maxAnisotropy: number): THREE.Texture {
+  const createFallbackTexture = (): THREE.DataTexture => {
+    const fallback = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat)
+    fallback.needsUpdate = true
+    return fallback
+  }
+
+  if (typeof document === 'undefined') {
+    return createFallbackTexture()
+  }
+
+  const cellSize = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = GLYPH_ATLAS_COLS * cellSize
+  canvas.height = GLYPH_ATLAS_ROWS * cellSize
+
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    return createFallbackTexture()
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '600 80px ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  for (let i = 0; i < TERRAIN_GLYPH_CHARS.length; i++) {
+    const col = i % GLYPH_ATLAS_COLS
+    const row = Math.floor(i / GLYPH_ATLAS_COLS)
+    const cx = col * cellSize + cellSize / 2
+    const cy = row * cellSize + cellSize / 2 + 2
+    ctx.fillText(TERRAIN_GLYPH_CHARS[i], cx, cy)
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.flipY = true
+  texture.generateMipmaps = true
+  texture.minFilter = THREE.LinearMipmapLinearFilter
+  texture.magFilter = THREE.LinearFilter
+  texture.wrapS = THREE.ClampToEdgeWrapping
+  texture.wrapT = THREE.ClampToEdgeWrapping
+  texture.anisotropy = Math.max(1, Math.min(4, maxAnisotropy))
+  texture.needsUpdate = true
+  return texture
+}
+
+function isSameTerrainField(a: TerrainField, b: TerrainField): boolean {
+  if (a === b) return true
+  if (a.seed !== b.seed || a.peaks.length !== b.peaks.length) return false
+  for (let i = 0; i < a.peaks.length; i++) {
+    if (a.peaks[i].tag !== b.peaks[i].tag || a.peaks[i].count !== b.peaks[i].count) {
+      return false
+    }
+  }
+  return true
+}
+
 function createVec4PeakArray(peaks: readonly TagPeak[]): {
   vectors: THREE.Vector4[]
   count: number
@@ -108,6 +176,7 @@ export class TerrainEngine {
   private readonly scene: THREE.Scene
   private readonly camera: THREE.PerspectiveCamera
   private readonly terrainGeometry: THREE.PlaneGeometry
+  private readonly glyphAtlasTexture: THREE.Texture
   private readonly terrainMaterial: THREE.ShaderMaterial
   private readonly terrainMesh: THREE.Mesh
   private readonly peakMarkerGeometry: THREE.BufferGeometry
@@ -128,7 +197,8 @@ export class TerrainEngine {
   private trailMaterial: THREE.LineBasicMaterial | null = null
   private trailLine: THREE.Line | null = null
 
-  private field: TerrainField
+  private revealState: TerrainRevealState<TerrainField>
+  private reducedMotion: boolean
   private maxTerrainY: number
   private activeTags = new Set<string>()
   private readonly onParticleSettled: (result: ParticleRollResult) => void
@@ -173,8 +243,11 @@ export class TerrainEngine {
 
   constructor(options: TerrainEngineOptions) {
     this.container = options.container
-    this.field = options.field
-    this.maxTerrainY = computeTerrainMaxHeightBound(options.field)
+    this.reducedMotion = Boolean(options.reducedMotion)
+    this.revealState = createInitialRevealState(options.field, {
+      reducedMotion: this.reducedMotion,
+    })
+    this.maxTerrainY = computeTerrainMaxHeightBound(this.activeField)
     this.activeTags = new Set(options.initialActiveTags ?? [])
     this.onParticleSettled = options.onParticleSettled
     this.onLabelsProject = options.onLabelsProject
@@ -207,12 +280,14 @@ export class TerrainEngine {
     this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100)
     this.applyCameraFromOrbit(this.orbitCurrent)
 
-    // Terrain mesh
-    const span = this.field.domainRadius * 2.15
+    // Terrain mesh + procedural 64-cell alphabetic/cartographic glyph atlas
+    const span = this.activeField.domainRadius * 2.15
     this.terrainGeometry = new THREE.PlaneGeometry(span, span, 192, 192)
     this.terrainGeometry.rotateX(-Math.PI / 2)
 
-    const { vectors: peakVecs, count: peakCount } = createVec4PeakArray(this.field.peaks)
+    this.glyphAtlasTexture = createGlyphAtlasTexture(this.renderer.capabilities.getMaxAnisotropy())
+
+    const { vectors: peakVecs, count: peakCount } = createVec4PeakArray(this.activeField.peaks)
 
     this.terrainMaterial = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
@@ -224,7 +299,9 @@ export class TerrainEngine {
         uPeaks: { value: peakVecs },
         uPeakCount: { value: peakCount },
         uTime: { value: 0 },
-        uDomainRadius: { value: this.field.domainRadius },
+        uRevealProgress: { value: 0 },
+        uGlyphAtlas: { value: this.glyphAtlasTexture },
+        uDomainRadius: { value: this.activeField.domainRadius },
         uHoverPos: { value: new THREE.Vector2(0, 0) },
         uHoverActive: { value: 0 },
         uColorBase: { value: rgbToVector3(initialPalette.base) },
@@ -232,6 +309,8 @@ export class TerrainEngine {
         uColorContourMinor: { value: rgbToVector3(initialPalette.contourMinor) },
         uColorContourMajor: { value: rgbToVector3(initialPalette.contourMajor) },
         uColorPeakGlow: { value: rgbToVector3(initialPalette.peakGlow) },
+        uColorGlyphInk: { value: rgbToVector3(initialPalette.glyphInk) },
+        uColorGlyphSubtle: { value: rgbToVector3(initialPalette.glyphSubtle) },
       },
     })
 
@@ -292,6 +371,7 @@ export class TerrainEngine {
     this.activePeakHaloGroup = new THREE.Group()
     this.scene.add(this.activePeakHaloGroup)
     this.rebuildActivePeakHalos()
+    this.syncRevealVisuals()
 
     this.bindEvents()
 
@@ -316,26 +396,51 @@ export class TerrainEngine {
     this.syncAnimationLoop()
   }
 
+  private get activeField(): TerrainField {
+    return this.revealState.activeField
+  }
+
+  private get targetField(): TerrainField {
+    return this.revealState.phase === 'collapsing'
+      ? this.revealState.pendingField
+      : this.revealState.activeField
+  }
+
   public setTheme(theme: ThemeMode): void {
     this.targetPalette = getTerrainPalette(theme)
+  }
+
+  public setReducedMotion(reducedMotion: boolean): void {
+    this.reducedMotion = reducedMotion
+    if (reducedMotion) {
+      this.settleRevealImmediately()
+      this.projectPeakLabels()
+    }
   }
 
   public setActiveTags(tags: readonly string[]): void {
     this.activeTags = new Set(tags)
     this.rebuildActivePeakHalos()
+    this.syncRevealVisuals()
     this.projectPeakLabels()
   }
 
   public updateField(nextField: TerrainField): void {
-    this.field = nextField
-    this.maxTerrainY = computeTerrainMaxHeightBound(nextField)
-    const { vectors, count } = createVec4PeakArray(nextField.peaks)
-    this.terrainMaterial.uniforms.uPeaks.value = vectors
-    this.terrainMaterial.uniforms.uPeakCount.value = count
-    this.terrainMaterial.uniforms.uDomainRadius.value = nextField.domainRadius
-    this.updatePeakMarkerPositions()
-    this.rebuildActivePeakHalos()
+    const prevState = this.revealState
+    const result = requestTerrainReseed(this.revealState, nextField, {
+      reducedMotion: this.reducedMotion,
+      isSameField: isSameTerrainField,
+    })
+    if (result.state === prevState && !result.didSwapField) {
+      return
+    }
+
+    this.revealState = result.state
     this.clearParticleVisuals()
+    if (result.didSwapField) {
+      this.applyActiveFieldToScene()
+    }
+    this.syncRevealVisuals()
     this.projectPeakLabels()
   }
 
@@ -343,8 +448,13 @@ export class TerrainEngine {
     this.orbitTarget = { ...DEFAULT_CAMERA_ORBIT }
   }
 
+  public cancelParticle(): void {
+    this.clearParticleVisuals()
+  }
+
   public dropParticleAt(worldX: number, worldZ: number): void {
-    const roll = simulateParticleRoll(this.field, worldX, worldZ)
+    this.settleRevealImmediately()
+    const roll = simulateParticleRoll(this.activeField, worldX, worldZ)
     this.clearParticleVisuals()
 
     const totalPoints = roll.path.length
@@ -458,6 +568,7 @@ export class TerrainEngine {
 
     this.clearParticleVisuals()
     this.terrainGeometry.dispose()
+    this.glyphAtlasTexture.dispose()
     this.terrainMaterial.dispose()
     this.peakMarkerGeometry.dispose()
     this.peakMarkerTexture?.dispose()
@@ -480,13 +591,49 @@ export class TerrainEngine {
     }
   }
 
+  private applyActiveFieldToScene(): void {
+    const field = this.activeField
+    this.maxTerrainY = computeTerrainMaxHeightBound(field)
+    const { vectors, count } = createVec4PeakArray(field.peaks)
+    this.terrainMaterial.uniforms.uPeaks.value = vectors
+    this.terrainMaterial.uniforms.uPeakCount.value = count
+    this.terrainMaterial.uniforms.uDomainRadius.value = field.domainRadius
+    this.updatePeakMarkerPositions()
+    this.rebuildActivePeakHalos()
+  }
+
+  private settleRevealImmediately(): void {
+    const result = settleTerrainReveal(this.revealState)
+    this.revealState = result.state
+    if (result.didSwapField) {
+      this.applyActiveFieldToScene()
+    }
+    this.syncRevealVisuals()
+  }
+
+  private syncRevealVisuals(): void {
+    const visual = getRevealVisualState(this.revealState)
+    this.terrainMaterial.uniforms.uRevealProgress.value = visual.progress
+    this.peakMarkerMaterial.opacity = 0.85 * visual.labelOpacity
+    this.peakMarkers.visible = visual.labelOpacity > 0.005
+    this.activePeakHaloMaterial.opacity = 0.78 * visual.labelOpacity
+    this.activePeakHaloGroup.visible = visual.labelOpacity > 0.005
+    if (!visual.isSettled) {
+      this.hoverWorldPos = null
+      this.hoverActiveTarget = 0
+      this.hoverActiveCurrent = 0
+      this.terrainMaterial.uniforms.uHoverActive.value = 0
+    }
+  }
+
   private updatePeakMarkerPositions(): void {
-    const count = this.field.peaks.length
+    const field = this.activeField
+    const count = field.peaks.length
     const positions = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
-      const p = this.field.peaks[i]
+      const p = field.peaks[i]
       positions[i * 3] = p.x
-      positions[i * 3 + 1] = this.field.visualHeightAt(p.x, p.z) + 0.08
+      positions[i * 3 + 1] = field.visualHeightAt(p.x, p.z) + 0.08
       positions[i * 3 + 2] = p.z
     }
     this.peakMarkerGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
@@ -497,10 +644,11 @@ export class TerrainEngine {
     this.activePeakHaloGroup.clear()
     if (this.activeTags.size === 0) return
 
-    for (const peak of this.field.peaks) {
+    const field = this.activeField
+    for (const peak of field.peaks) {
       if (!this.activeTags.has(peak.tag)) continue
       const halo = new THREE.Mesh(this.activePeakHaloGeometry, this.activePeakHaloMaterial)
-      const peakY = this.field.visualHeightAt(peak.x, peak.z)
+      const peakY = field.visualHeightAt(peak.x, peak.z)
       halo.position.set(peak.x, peakY + 0.09, peak.z)
       this.activePeakHaloGroup.add(halo)
     }
@@ -631,7 +779,13 @@ export class TerrainEngine {
       return
     }
 
-    // Idle hover raycast for shader contour illumination & foothill label LOD
+    // Idle hover raycast for shader contour illumination & foothill label LOD (suppressed while transitioning)
+    if (!getRevealVisualState(this.revealState).isSettled) {
+      this.hoverWorldPos = null
+      this.hoverActiveTarget = 0
+      return
+    }
+
     const hit = this.raycastTerrain(event.clientX, event.clientY)
     if (hit) {
       this.hoverWorldPos = { x: hit.x, z: hit.z }
@@ -663,7 +817,10 @@ export class TerrainEngine {
         event.button === 0 &&
         isPointerClick(downPos.x, downPos.y, event.clientX, event.clientY)
       ) {
-        const hit = this.raycastTerrain(event.clientX, event.clientY)
+        const target = this.targetField
+        const targetMaxY =
+          target === this.activeField ? this.maxTerrainY : computeTerrainMaxHeightBound(target)
+        const hit = this.raycastTerrain(event.clientX, event.clientY, target, targetMaxY)
         if (hit) {
           this.dropParticleAt(hit.x, hit.z)
         }
@@ -735,7 +892,12 @@ export class TerrainEngine {
     this.projectPeakLabels()
   }
 
-  private raycastTerrain(clientX: number, clientY: number): { x: number; z: number } | null {
+  private raycastTerrain(
+    clientX: number,
+    clientY: number,
+    field: TerrainField = this.activeField,
+    maxTerrainY: number = this.maxTerrainY
+  ): { x: number; z: number } | null {
     const rect = this.renderer.domElement.getBoundingClientRect()
     if (rect.width <= 0 || rect.height <= 0) return null
 
@@ -748,8 +910,8 @@ export class TerrainEngine {
 
     if (Math.abs(direction.y) < 1e-5) return null
 
-    // Find ray parameter span crossing the height volume y in [-0.1, this.maxTerrainY]
-    const tTop = (this.maxTerrainY - origin.y) / direction.y
+    // Find ray parameter span crossing the height volume y in [-0.1, maxTerrainY]
+    const tTop = (maxTerrainY - origin.y) / direction.y
     const tBottom = (-0.1 - origin.y) / direction.y
     const tStart = Math.max(0.1, Math.min(tTop, tBottom))
     const tEnd = Math.max(tTop, tBottom)
@@ -760,14 +922,14 @@ export class TerrainEngine {
     let prevDiff =
       origin.y +
       direction.y * prevT -
-      this.field.visualHeightAt(origin.x + direction.x * prevT, origin.z + direction.z * prevT)
+      field.visualHeightAt(origin.x + direction.x * prevT, origin.z + direction.z * prevT)
 
     for (let i = 1; i <= steps; i++) {
       const currT = tStart + ((tEnd - tStart) * i) / steps
       const wx = origin.x + direction.x * currT
       const wy = origin.y + direction.y * currT
       const wz = origin.z + direction.z * currT
-      const diff = wy - this.field.visualHeightAt(wx, wz)
+      const diff = wy - field.visualHeightAt(wx, wz)
 
       if (prevDiff >= 0 && diff <= 0) {
         let lo = prevT
@@ -777,7 +939,7 @@ export class TerrainEngine {
           const mx = origin.x + direction.x * mid
           const my = origin.y + direction.y * mid
           const mz = origin.z + direction.z * mid
-          if (my - this.field.visualHeightAt(mx, mz) > 0) {
+          if (my - field.visualHeightAt(mx, mz) > 0) {
             lo = mid
           } else {
             hi = mid
@@ -786,7 +948,7 @@ export class TerrainEngine {
         const hitT = 0.5 * (lo + hi)
         const hitX = origin.x + direction.x * hitT
         const hitZ = origin.z + direction.z * hitT
-        if (Math.hypot(hitX, hitZ) <= this.field.domainRadius * 1.02) {
+        if (Math.hypot(hitX, hitZ) <= field.domainRadius * 1.02) {
           return { x: hitX, z: hitZ }
         }
         return null
@@ -824,6 +986,8 @@ export class TerrainEngine {
     lerpVec(uniforms.uColorContourMinor.value, this.targetPalette.contourMinor)
     lerpVec(uniforms.uColorContourMajor.value, this.targetPalette.contourMajor)
     lerpVec(uniforms.uColorPeakGlow.value, this.targetPalette.peakGlow)
+    lerpVec(uniforms.uColorGlyphInk.value, this.targetPalette.glyphInk)
+    lerpVec(uniforms.uColorGlyphSubtle.value, this.targetPalette.glyphSubtle)
 
     this.peakMarkerMaterial.color.setRGB(
       uniforms.uColorPeakGlow.value.x,
@@ -910,15 +1074,18 @@ export class TerrainEngine {
     const height = this.container.clientHeight
     if (width <= 0 || height <= 0) return
 
-    const visiblePeaks = selectVisiblePeakLabels(this.field.peaks, {
+    const field = this.activeField
+    const visual = getRevealVisualState(this.revealState)
+
+    const visiblePeaks = selectVisiblePeakLabels(field.peaks, {
       zoomRadius: this.orbitCurrent.radius,
-      hoverWorldPos: this.hoverWorldPos,
+      hoverWorldPos: visual.isSettled ? this.hoverWorldPos : null,
       activeTags: this.activeTags,
     })
     const visibleSet = new Set(visiblePeaks.map((p) => p.tag))
 
-    const projected: ProjectedPeakLabel[] = this.field.peaks.map((peak) => {
-      const peakY = this.field.visualHeightAt(peak.x, peak.z) + 0.24
+    const projected: ProjectedPeakLabel[] = field.peaks.map((peak) => {
+      const peakY = field.visualHeightAt(peak.x, peak.z) + 0.24
       this.tempVec3.set(peak.x, peakY, peak.z).project(this.camera)
 
       const inFront = this.tempVec3.z >= -1 && this.tempVec3.z <= 1
@@ -928,6 +1095,7 @@ export class TerrainEngine {
         inFront && screenX >= 24 && screenX <= width - 24 && screenY >= 18 && screenY <= height - 24
 
       const highlighted =
+        visual.isSettled &&
         this.hoverWorldPos !== null &&
         Math.hypot(peak.x - this.hoverWorldPos.x, peak.z - this.hoverWorldPos.z) <= 2.2
       const active = this.activeTags.has(peak.tag)
@@ -939,7 +1107,7 @@ export class TerrainEngine {
         rank: peak.rank,
         x: screenX,
         y: screenY,
-        visible: inBounds && visibleSet.has(peak.tag),
+        visible: visual.labelsInteractive && inBounds && visibleSet.has(peak.tag),
         highlighted,
         active,
       }
@@ -977,6 +1145,15 @@ export class TerrainEngine {
         this.orbitCurrent.targetZ + (this.orbitTarget.targetZ - this.orbitCurrent.targetZ) * smooth,
     }
     this.applyCameraFromOrbit(this.orbitCurrent)
+
+    const stepResult = stepTerrainReveal(this.revealState, dtSec, {
+      reducedMotion: this.reducedMotion,
+    })
+    this.revealState = stepResult.state
+    if (stepResult.didSwapField) {
+      this.applyActiveFieldToScene()
+    }
+    this.syncRevealVisuals()
 
     this.hoverActiveCurrent += (this.hoverActiveTarget - this.hoverActiveCurrent) * smooth
     this.terrainMaterial.uniforms.uHoverActive.value = this.hoverActiveCurrent

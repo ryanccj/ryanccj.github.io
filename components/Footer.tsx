@@ -1,4 +1,3 @@
-import Link from './Link'
 import siteMetadata from '@/data/siteMetadata'
 import SocialIcon from '@/components/social-icons'
 
@@ -16,17 +15,8 @@ export default function Footer() {
           <SocialIcon kind="instagram" href={siteMetadata.instagram} size={6} />
           <SocialIcon kind="threads" href={siteMetadata.threads} size={6} />
         </div>
-        <div className="site-footer-meta mb-2 flex space-x-2 text-sm text-paper-muted dark:text-gray-400">
-          <div>{siteMetadata.author}</div>
-          <div>{` • `}</div>
-          <div>{`© ${new Date().getFullYear()}`}</div>
-          <div>{` • `}</div>
-          <Link href="/">{siteMetadata.title}</Link>
-        </div>
-        <div className="site-footer-credit mb-8 text-sm text-paper-muted dark:text-gray-400">
-          <Link href="https://github.com/timlrx/tailwind-nextjs-starter-blog">
-            Tailwind Nextjs Theme
-          </Link>
+        <div className="site-footer-meta mb-8 text-sm text-paper-muted dark:text-gray-400">
+          {`${siteMetadata.author} © ${new Date().getFullYear()}`}
         </div>
       </div>
     </footer>

@@ -100,7 +100,7 @@ Agent 顯然打破了這道藩籬。現在你只需向 Agent 下 Prompt，它就
 
 在我看來，大多數具備「計畫模式（plan modes）」的工具框架往往 **過度詳細規範實作細節，而對其他關鍵部分描述不足**。這就是為什麼我在 pstack 中曾幽默地說過[「我不相信規劃（I don't believe in planning）」](https://github.com/cursor/plugins/blob/main/pstack/README.md#why-are-there-no-planning-skills)。事實上我是規劃的，只是我透過程式碼來規劃。
 
-對於某些特定類型的工作（例如建立供他人使用的共享程式碼或套件），我是**自述文件驅動開發（Readme Driven Development, RDD）**的忠實信徒。如果你不熟悉它，這是過去很流行的一種開發技術：在動手前先撰寫 README。這會迫使你戴上「開發者體驗（Developer Experience）」的帽子，從向假想使用者描述 API 開始，然後反向推導出實作與架構。
+對於某些特定類型的工作（例如建立供他人使用的共享程式碼或套件），我是 README 驅動開發（Readme Driven Development, RDD）的忠實信徒。如果你不熟悉它，這是過去很流行的一種開發技術：在動手前先撰寫 README。這會迫使你戴上「開發者體驗（Developer Experience）」的帽子，從向假想使用者描述 API 開始，然後反向推導出實作與架構。
 
 例如，當我正在開發 Dune（我們內部為桌面應用程式打造的客戶端框架）時，我是從先為它寫一份教學指南（tutorial）開始的，這樣我才能體會使用它構建應用程式時的真實感受。至少我嘗試這麼做了——但要讓 Agent 產出優秀且易讀的內容著實是一場苦戰。因此，我必須先「磨刀」，打造了 [/technical-writing](https://github.com/cursor/plugins/blob/main/pstack/skills/technical-writing/SKILL.md) 技能。
 

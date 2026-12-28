@@ -38,7 +38,6 @@ const NOSCRIPT_OVERRIDE_CSS = `
 .home-shell-frame{height:auto!important;max-height:none!important;overflow:visible!important}
 .home-shell-main{flex:none!important;margin-bottom:auto!important}
 .site-footer-inner{margin-top:4rem!important;padding-bottom:0!important;flex-direction:column!important}
-.site-footer-credit{display:block!important}
 `
 
 function createRandomSeed(): number {

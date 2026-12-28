@@ -533,8 +533,4 @@ div.bg-gray-100:has(#email-input) {
   .home-shell-frame:has([data-home-stage='viewport']) .site-footer-meta {
     margin-bottom: 0;
   }
-
-  .home-shell-frame:has([data-home-stage='viewport']) .site-footer-credit {
-    display: none;
-  }
 }
